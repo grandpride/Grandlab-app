@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en" data-dna>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Grandlab Job Card</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);font-size:14px}
+:root{--bg:#fff;--bg2:#f5f5f5;--bg3:#efefef;--border:#e0e0e0;--border2:#ccc;--text:#111;--text2:#555;--text3:#888;--accent:#111;--accent-fg:#fff;--gold:#FACC15;--info-bg:#e8f4fd;--info-text:#1565a8;--warn-bg:#fff8e6;--warn-text:#7a4f00;--success-bg:#e8f5e9;--success-text:#256029;--danger-bg:#fdecea;--danger-text:#991b1b;--radius:10px;--radius-sm:7px}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;--border:#3a3a3c;--border2:#555;--text:#f2f2f7;--text2:#aeaeb2;--text3:#8e8e93;--accent:#f2f2f7;--accent-fg:#1c1c1e;--info-bg:#0d2a45;--info-text:#7ab8f5;--warn-bg:#3a2a00;--warn-text:#f5c842;--success-bg:#0d2e12;--success-text:#5fcf75;--danger-bg:#3a0d0d;--danger-text:#f87171}}
+.app{width:100%;max-width:680px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+.hdr{background:var(--bg);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hdr-title{font-size:15px;font-weight:700;flex:1}
+.hdr-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.sync-badge{font-size:10px;padding:3px 8px;border-radius:20px;background:var(--bg2);border:1px solid var(--border);color:var(--text3);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.sdot{width:6px;height:6px;border-radius:50%;background:#e53935}.sdot.on{background:#43a047}
+.nav{display:flex;background:var(--bg);border-bottom:1px solid var(--border);flex-shrink:0}
+.nav-btn{flex:1;padding:11px 4px;font-size:12px;text-align:center;border:none;background:transparent;cursor:pointer;color:var(--text3);border-bottom:2.5px solid transparent;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;transition:.15s}
+.nav-btn.a{color:var(--text);border-bottom-color:var(--gold);font-weight:700}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px}
+.view{display:none}.view.a{display:block}
+.ff{margin-bottom:12px}
+.ff label{display:block;font-size:11px;color:var(--text2);margin-bottom:3px;font-weight:600}
+.ff input,.ff select,.ff textarea{width:100%;padding:10px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--bg);color:var(--text);outline:none;font-family:inherit;-webkit-appearance:none}
+.ff input:focus,.ff select:focus{border-color:var(--gold)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:13px;margin-bottom:12px}
+.card-t{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.btn{padding:11px 16px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-pri{background:var(--gold);color:#111}
+.btn-dark{background:var(--accent);color:var(--accent-fg)}
+.btn-ghost{background:var(--bg3);color:var(--text)}
+.btn-sm{padding:7px 11px;font-size:12px}
+.btn-block{width:100%}
+.svc-row{display:flex;gap:6px;align-items:center;margin-bottom:6px;background:var(--bg);padding:8px 9px;border-radius:var(--radius-sm);border:1px solid var(--border)}
+.svc-row input{padding:7px 9px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--bg);color:var(--text);font-family:inherit;outline:none}
+.svc-code{width:46px;text-align:center;flex-shrink:0}
+.svc-desc{flex:1;min-width:0}
+.svc-price{width:74px;flex-shrink:0;text-align:right}
+.x-btn{background:none;border:none;color:var(--danger-text);font-size:18px;cursor:pointer;padding:0 4px;flex-shrink:0}
+/* searchable service picker */
+.svc-pick-btn{flex:0 0 auto;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--gold);padding:7px 9px;cursor:pointer;font-size:14px}
+.svc-pick-btn:active{transform:scale(.96)}
+.picker-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:400;display:none;align-items:flex-end;justify-content:center}
+.picker-ov.show{display:flex}
+.picker{background:var(--card);width:100%;max-width:560px;max-height:80dvh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.picker-head{padding:12px 14px;border-bottom:1px solid var(--border)}
+.picker-head input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 12px;font-size:15px;font-family:inherit;outline:none}
+.picker-head input:focus{border-color:var(--gold)}
+.picker-list{overflow-y:auto;flex:1;padding:6px 0}
+.picker-cat{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;padding:8px 14px 4px;position:sticky;top:0;background:var(--card)}
+.picker-item{padding:11px 14px;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border)}
+.picker-item:active{background:var(--bg)}
+.picker-item .pp{color:var(--text3);font-size:12px;flex-shrink:0}
+.picker-empty{padding:20px;text-align:center;color:var(--text3);font-size:13px}
+.picker-close{padding:10px;text-align:center;color:var(--text3);font-size:13px;cursor:pointer;border-top:1px solid var(--border)}
+.def-row{display:flex;gap:6px;margin-bottom:6px}
+.def-row input{flex:1;padding:8px 9px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--bg);color:var(--text);font-family:inherit}
+.def-row select{width:90px;padding:8px 6px;border:1px solid var(--border);border-radius:6px;font-size:11px;background:var(--bg);color:var(--text);font-family:inherit}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px}
+.type-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.type-tab{flex:1;min-width:70px;padding:9px 6px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);font-size:12px;font-weight:700;cursor:pointer;text-align:center;color:var(--text2)}
+.type-tab.a{border-color:var(--gold);background:var(--gold);color:#111}
+.job-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:11px}
+.job-card:active{transform:scale(.99)}
+.plate-badge{background:var(--gold);color:#111;font-weight:800;font-size:13px;padding:3px 9px;border-radius:5px;letter-spacing:.5px;display:inline-block}
+.stage-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.empty{text-align:center;color:var(--text3);padding:36px 20px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#1a2e1a;border:1px solid #2e7d32;color:#7CFC9A;border-radius:10px;padding:9px 12px;margin-bottom:7px;cursor:pointer;font-size:13px;font-weight:600}
+.stage-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.stage-btn{padding:8px 11px;border:1.5px solid var(--border);border-radius:20px;background:var(--bg);font-size:12px;font-weight:700;cursor:pointer;color:var(--text2)}
+.stage-btn.a{color:#fff;border-color:transparent}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;z-index:9999;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+.gate{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center;padding:24px}
+.gate.hidden{display:none}
+.hint{font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.5}
+.bal-line{font-size:12px;color:var(--text2);margin-top:4px}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="gl-backend-config.js"></script>
+<script src="gl-gp-read.js"></script>
+<script>/* backend switch (docs/cf-migration-gl.md): ONLY when the switch is on for module "core" (gl-backend-config.js) or this device chose ?backend=cf, load gl-cf-client.js + gl-cf-page.js. Off = nothing else happens. */
+(function(){try{var M='core',on;if(typeof GL_BACKEND_PICK==='function'){on=GL_BACKEND_PICK(M)==='cf';}else{var m=/[?&]backend=(cf|sb)(?:&|$)/.exec(location.search);if(m){if(m[1]==='cf')localStorage.setItem('gl_backend','cf');else localStorage.removeItem('gl_backend');}on=localStorage.getItem('gl_backend')==='cf';}if(on){window.GLCF_PAGE_CFG={page:'gl-jobcard',module:M};document.write('<script src="gl-cf-client.js"><\/script><script src="gl-cf-page.js"><\/script>');}}catch(e){}})();</script>
+<script>
+/* ===== GRANDLAB ACCESS GUARD =====
+   Who may open this page is set in the GrandPride Staff Manager (gp_staff.apps).
+   admin@grandpride.com always has full access. */
+(function(){
+  var APP_KEY = 'joborder';
+  var GP_URL='https://gpdb.grandlab.com.my';
+  var GP_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk1NTA1MzQ0LCJleHAiOjE5NTMxODUzNDR9.0bpqXnozYeGoVm7S5F7I9SGCrD6yrv25IgGG-ql7SZA';
+  var MASTER=['admin@grandpride.com'];
+
+  function deny(msg){
+    document.documentElement.innerHTML =
+      '<body style="background:#080808;color:#fff;font-family:-apple-system,Segoe UI,sans-serif;'+
+      'display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center">'+
+      '<div style="max-width:340px;padding:26px;border:1px solid #2a2a2a;border-radius:16px;background:#141414">'+
+      '<div style="font-size:34px">&#128274;</div>'+
+      '<div style="font-weight:900;font-size:17px;margin:10px 0;color:#F5C518">NO ACCESS</div>'+
+      '<div style="font-size:13px;color:#9a9a9a;line-height:1.5">'+msg+'</div>'+
+      '<a href="gl-hub.html" style="display:block;margin-top:18px;background:#F5C518;color:#000;'+
+      'padding:12px;border-radius:10px;font-weight:800;text-decoration:none">BACK TO HUB</a>'+
+      '</div></body>';
+  }
+
+  window.GL_GUARD = (async function(){
+    try{
+      var gl = supabase.createClient(
+        'https://db.grandlab.com.my', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk1NTA1MzQ0LCJleHAiOjE5NTMxODUzNDR9.0bpqXnozYeGoVm7S5F7I9SGCrD6yrv25IgGG-ql7SZA',
+        {auth:{persistSession:true,autoRefreshToken:true,storageKey:'gl_auth'}});
+      var s = await gl.auth.getSession();
+      if(!s.data.session) return;                       // not signed in yet - the page handles login
+      var email = (s.data.session.user.email||'').toLowerCase();
+      if(MASTER.indexOf(email)>=0) return;              // master key
+      var r = await GLGP.me(s.data.session.access_token);   // gl-gp-read.js: GET /gl/gpread/me (own staff row only)
+      if(r.error&&GLGP.GUARD_FAIL_OPEN) return;   // the staff-list check itself could not run: let them in (switch: gl-gp-read.js)
+      if(r.error||!r.data){ deny('This login is not in the staff list. Ask the manager to add you.'); return; }
+      var apps = r.data.apps;
+      if(typeof apps==='string'){ try{apps=JSON.parse(apps)}catch(e){apps=[]} }
+      if(!Array.isArray(apps)) apps=[];
+      if(apps.indexOf(APP_KEY)<0){
+        deny('Hi '+(r.data.name||'')+', you do not have access to this app.<br><br>Ask the manager to enable it in Staff Manager.');
+      }
+    }catch(e){ /* if the check itself fails, do not lock anyone out */ }
+  })();
+})();
+</script>
+<link rel="stylesheet" href="gl-dna.css">
+</head>
+<body>
+<a href="https://grandpride.github.io/Grandlab-app/gl-hub.html" style="position:fixed;top:8px;left:8px;z-index:300;background:rgba(0,0,0,.65);color:#F5C518;text-decoration:none;font-size:12px;font-weight:700;padding:6px 11px;border-radius:20px;font-family:-apple-system,sans-serif;backdrop-filter:blur(4px)">← Hub</a>
+
+<!-- LOGIN GATE -->
+<div id="gate" class="gate">
+  <div style="max-width:340px;width:100%">
+    <div style="font-weight:900;font-size:24px;letter-spacing:1px;margin-bottom:4px">GRAND<span style="color:var(--gold)">LAB</span></div>
+    <div class="hint">Job Card — staff sign in to continue.</div>
+    <div class="ff"><label>Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="admin@grandpride.com"></div>
+    <div class="ff"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Password"></div>
+    <div id="loginErr" style="color:var(--danger-text);font-size:12px;margin-bottom:8px;min-height:15px"></div>
+    <button class="btn btn-pri btn-block" onclick="doLogin()">Sign in</button>
+  </div>
+</div>
+
+<div class="app">
+  <div class="hdr">
+    <div style="flex:1">
+      <div class="hdr-title">Grandlab Job Card</div>
+      <div class="hdr-sub" id="hdrSub">Loading…</div>
+    </div>
+    <div class="sync-badge"><span class="sdot" id="sdot"></span><span id="syncTxt">…</span></div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn a" data-view="list" onclick="showView('list')"><i class="ti ti-list"></i>Jobs</button>
+    <button class="nav-btn" data-view="new" onclick="newJob()"><i class="ti ti-plus"></i>New</button>
+    <button class="nav-btn" data-view="report" onclick="showView('report')"><i class="ti ti-chart-bar"></i>Report</button>
+    <button class="nav-btn" data-view="absent" onclick="showView('absent');loadAbsent()"><i class="ti ti-user-x"></i>Absent</button>
+    <button class="nav-btn" data-view="settings" onclick="showView('settings')"><i class="ti ti-settings"></i>Settings</button>
+  </div>
+
+  <div class="content">
+    <!-- LIST VIEW -->
+    <div class="view a" id="view-list">
+      <div id="apptWaiting"></div>
+      <div id="jobList"></div>
+    </div>
+
+    <!-- NEW / DETAIL FORM -->
+    <div class="view" id="view-form">
+      <div class="type-tabs" id="typeTabs">
+        <div class="type-tab a" data-type="walkin" onclick="setType('walkin')">Walk-in</div>
+        <div class="type-tab" data-type="workshop" onclick="setType('workshop')">Workshop</div>
+        <div class="type-tab" data-type="showroom" onclick="setType('showroom')">Showroom</div>
+        <div class="type-tab" data-type="boss" onclick="setType('boss')">Boss/Co.</div>
+      </div>
+
+      <!-- WORKSHOP/SHOWROOM/BOSS selector -->
+      <div class="card" id="orgCard" style="display:none">
+        <div class="card-t"><i class="ti ti-building"></i> <span id="orgLabel">Workshop</span></div>
+        <div class="ff"><label id="orgSelLabel">Which workshop</label>
+          <select id="f_org"></select></div>
+        <div class="ff" id="sentByWrap"><label>Sent in by <span style="text-transform:none;color:var(--text3);font-weight:400">(optional)</span></label><input id="f_sentby" placeholder="staff who sent the car"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-t"><i class="ti ti-user"></i> Customer &amp; Car</div>
+        <div id="custBlock">
+          <div class="ff"><label>Contact No (or search by plate below)</label><input id="f_hp" inputmode="numeric" placeholder="e.g. 60123456789" oninput="lookupCust()"></div>
+          <div id="custFound" class="bal-line"></div>
+          <div id="pkgChips" style="margin:6px 0"></div>
+          <div class="ff" id="bossNameWrap" style="display:none"><label>Boss / Company name</label><select id="f_boss"></select></div>
+          <div class="ff" id="custNameWrap"><label>Customer Name</label><input id="f_name" placeholder="Name" oninput="checkCompanyName()">
+            <div id="companyHint" style="display:none;margin-top:6px;font-size:12px;color:#c98a00;background:rgba(201,138,0,.1);border:1px solid rgba(201,138,0,.3);border-radius:8px;padding:8px 10px">⚠️ This looks like a company. If it's a workshop or showroom, switch to the <b>Workshop</b> or <b>Showroom</b> tab instead of Walk-in.</div>
+          </div>
+        </div>
+        <div class="ff" id="carSearchWrap"><label>Car (pick existing or add new)</label>
+          <select id="f_carsel" onchange="onCarSel()"><option value="__new__">+ Add new car</option></select></div>
+        <div class="row2">
+          <div class="ff"><label>Brand</label>
+            <select id="f_brand" onchange="jcBrandChange()"><option value="">— select brand —</option></select></div>
+          <div class="ff"><label>Model</label>
+            <select id="f_modelsel" onchange="jcModelChange()" style="display:none"><option value="">— select model —</option></select>
+            <input id="f_model" placeholder="e.g. Toyota Harrier" oninput="jcModelTyped()"></div>
+        </div>
+        <div class="row2">
+          <div class="ff"><label>Car Type</label>
+            <select id="f_cartype"><option value="">—</option></select></div>
+          <div class="ff"><label>Car Plate</label><input id="f_plate" placeholder="e.g. BQM6833" style="text-transform:uppercase" oninput="lookupByPlate()"></div>
+        </div>
+        <div class="row2" id="hpEmailRow">
+          <div class="ff"><label>H/P Number</label><input id="f_hp2" inputmode="numeric" placeholder="phone"></div>
+          <div class="ff"><label>Email</label><input id="f_email" type="email" placeholder="optional"></div>
+        </div>
+        <div class="ff" id="staffWrap"><label>Technician(s) — tap to assign</label>
+          <div id="techChips" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+        <div class="ff"><label>Attended by (front desk)</label>
+          <select id="f_attendee"><option value="">— select —</option></select></div>
+        <div class="ff"><label>Cust from where <span id="jcRetBadge" style="color:var(--gold);font-weight:700"></span></label>
+          <select id="f_leadsrc" onchange="onJcLeadSource()">
+            <option value="">— select —</option>
+            <option value="ads">FB / IG Ads</option>
+            <option value="referral">Referral</option>
+            <option value="walkin">Walk-in / New customer</option>
+            <option value="app_booking">App Booking</option>
+            <option value="workshop">Workshop Lemans</option>
+            <option value="showroom">Showroom Palm Motor</option>
+          </select></div>
+        <div class="ff" id="jcCampaignWrap" style="display:none"><label>Which ad? — code in the customer's first WhatsApp message</label>
+          <input id="f_campaign" list="jcCampaignList" placeholder="e.g. FF-1888 · blank or N/A if no code" autocapitalize="characters" style="text-transform:uppercase">
+          <datalist id="jcCampaignList"></datalist></div>
+        <div class="ff" id="jcReferralWrap" style="display:none"><label>Referred by — referrer's phone</label>
+          <input id="f_refphone" type="tel" inputmode="numeric" placeholder="Referrer's phone number" oninput="jcLookupReferrer()">
+          <div id="f_reffound" style="font-size:13px;margin-top:5px;min-height:18px;color:var(--text2)"></div></div>
+        <div class="ff"><label>Time slot</label>
+          <select id="f_slot" onchange="onSlotChange()">
+            <option value="">— select time —</option>
+            <option value="9:00 AM">9:00 AM</option>
+            <option value="9:00 AM">9:00 AM</option>
+            <option value="10:00 AM">10:00 AM</option>
+            <option value="10:00 AM">10:00 AM</option>
+            <option value="11:00 AM">11:00 AM</option>
+            <option value="11:00 AM">11:00 AM</option>
+            <option value="12:00 PM">12:00 PM</option>
+            <option value="12:00 PM">12:00 PM</option>
+            <option value="2:00 PM">2:00 PM</option>
+            <option value="2:00 PM">2:00 PM</option>
+            <option value="3:00 PM">3:00 PM</option>
+            <option value="3:00 PM">3:00 PM</option>
+            <option value="4:00 PM">4:00 PM</option>
+            <option value="4:00 PM">4:00 PM</option>
+            <option value="5:00 PM">5:00 PM</option>
+            <option value="5:00 PM">5:00 PM</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-t"><i class="ti ti-list-check"></i> Services <span id="svcPriceNote" style="font-size:11px;color:var(--text3);font-weight:400"></span></div>
+        <div id="svcList"></div>
+        <button class="btn btn-ghost btn-sm" onclick="addSvc()"><i class="ti ti-plus"></i> Add service</button>
+        <div style="margin-top:8px;text-align:right;font-weight:800;font-size:15px" id="totalWrap">Total: RM <span id="svcTotal">0.00</span></div>
+      </div>
+
+      <div class="card" id="defCard">
+        <div class="card-t"><i class="ti ti-alert-triangle"></i> Defects / Car Issues</div>
+        <div id="defList"></div>
+        <button class="btn btn-ghost btn-sm" onclick="addDef()"><i class="ti ti-plus"></i> Add defect</button>
+      </div>
+
+      <div class="card" id="photoCard">
+        <div class="card-t"><i class="ti ti-camera"></i> Photos <span style="font-size:11px;color:var(--text3);font-weight:400">(up to 20)</span></div>
+        <div id="photoGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px"></div>
+        <input type="file" id="photoInput" accept="image/*" multiple capture="environment" style="display:none" onchange="uploadPhotos(this.files)">
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('photoInput').click()"><i class="ti ti-camera-plus"></i> Add photos</button>
+        <span id="photoStatus" style="font-size:11px;color:var(--text3);margin-left:8px"></span>
+      </div>
+
+      <div class="card" id="depCard">
+        <div class="card-t"><i class="ti ti-cash"></i> Deposit (optional)</div>
+        <div class="row2">
+          <div class="ff"><label>Deposit Paid?</label>
+            <select id="f_deposit" onchange="toggleDep()"><option value="no">No</option><option value="yes">Yes</option></select></div>
+          <div class="ff"><label>Deposit Amount (RM)</label><input id="f_depamt" type="number" inputmode="decimal" placeholder="e.g. 50" disabled></div>
+        </div>
+        <div class="ff" id="depDateWrap" style="display:none"><label>Deposit Date</label><input id="f_depdate" type="date"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button class="btn btn-pri" style="flex:1" onclick="saveJob()"><i class="ti ti-device-floppy"></i> Save</button>
+        <button class="btn btn-dark" style="flex:1" onclick="saveAndPrint()"><i class="ti ti-printer"></i> Save + Print</button>
+      </div>
+      <button class="btn btn-ghost btn-block" onclick="showView('list')" style="margin-bottom:30px">Cancel</button>
+    </div>
+
+    <!-- DETAIL VIEW -->
+    <div class="view" id="view-detail"></div>
+
+    <!-- REPORT VIEW -->
+    <div class="view" id="view-report">
+      <div class="card">
+        <div class="card-t"><i class="ti ti-chart-bar"></i> Today's Jobs</div>
+        <div id="reportBody"><div class="empty">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- ABSENT / NO-SHOW VIEW -->
+    <div class="view" id="view-absent">
+      <div class="card">
+        <div class="card-t"><i class="ti ti-user-x"></i> Absent / No-show — last 7 days</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Customers marked absent. Tap 💬 to send a WhatsApp reschedule reminder. Reminded ones are tagged so you don't double-message.</div>
+        <div id="absentBody"><div class="empty">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div class="view" id="view-settings">
+      <div class="card">
+        <div class="card-t"><i class="ti ti-users"></i> Staff (office / reception)</div>
+        <div id="set-staff"></div>
+        <div style="display:flex;gap:6px;margin-top:6px"><input id="add-staff" placeholder="Add staff name" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text)"><button class="btn btn-pri btn-sm" onclick="addSetting('staff_list','add-staff')">Add</button></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><i class="ti ti-tools"></i> Technicians (do the car work)</div>
+        <div id="set-technicians"></div>
+        <div style="display:flex;gap:6px;margin-top:6px"><input id="add-technician" placeholder="Add technician name" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text)"><button class="btn btn-pri btn-sm" onclick="addSetting('technicians','add-technician')">Add</button></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><i class="ti ti-building-warehouse"></i> Workshops</div>
+        <div id="set-workshops"></div>
+        <div style="display:flex;gap:6px;margin-top:6px"><input id="add-workshop" placeholder="Add workshop company" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text)"><button class="btn btn-pri btn-sm" onclick="addSetting('workshops','add-workshop')">Add</button></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><i class="ti ti-building-store"></i> Showrooms</div>
+        <div id="set-showrooms"></div>
+        <div style="display:flex;gap:6px;margin-top:6px"><input id="add-showroom" placeholder="Add showroom company" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text)"><button class="btn btn-pri btn-sm" onclick="addSetting('showrooms','add-showroom')">Add</button></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><i class="ti ti-crown"></i> Boss / Company</div>
+        <div id="set-bosses"></div>
+        <div style="display:flex;gap:6px;margin-top:6px"><input id="add-boss" placeholder="Add boss / company name" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text)"><button class="btn btn-pri btn-sm" onclick="addSetting('bosses','add-boss')">Add</button></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><i class="ti ti-photo"></i> ImgBB API Key (for photos)</div>
+        <div class="hint">Get a free key at api.imgbb.com. Stored in Supabase config.</div>
+        <div style="display:flex;gap:6px"><input id="set-imgbb" placeholder="ImgBB API key" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text)"><button class="btn btn-pri btn-sm" onclick="saveImgbb()">Save</button></div>
+      </div>
+      <div style="height:40px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Searchable service picker -->
+<div class="picker-ov" id="svcPickerOv">
+  <div class="picker">
+    <div class="picker-head"><input id="svcPickerSearch" placeholder="Search service…" oninput="renderSvcPicker()" autocomplete="off"></div>
+    <div class="picker-list" id="svcPickerList"></div>
+    <div class="picker-close" onclick="closeSvcPicker()">Cancel</div>
+  </div>
+</div>
+
+<!-- Date + time picker (tapable calendar, replaces typed prompts) -->
+<div class="picker-ov" id="dtPickerOv">
+  <div class="picker" style="max-width:420px">
+    <div style="padding:16px 16px 6px;font-weight:700;font-size:15px" id="dtPickerTitle">Choose date</div>
+    <div style="padding:6px 16px 4px">
+      <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:5px">Date</label>
+      <input type="date" id="dtPickerDate" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px;font-family:inherit;outline:none">
+    </div>
+    <div style="padding:8px 16px 4px">
+      <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:5px">Time</label>
+      <input type="time" id="dtPickerTime" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px;font-family:inherit;outline:none">
+    </div>
+    <div style="display:flex;gap:8px;padding:14px 16px 18px">
+      <button onclick="dtPickerCancel()" style="flex:1;padding:12px;border:1px solid var(--border);background:var(--bg3);color:var(--text);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer">Cancel</button>
+      <button onclick="dtPickerConfirm()" style="flex:2;padding:12px;border:none;background:var(--gold);color:#111;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>/* backend switch: this page loads supabase-js again; only when the switch is on (gl-cf-page.js loaded) re-apply it to this copy. Off = nothing happens. */try{if(window.GLCF_PAGE)GLCF_PAGE.rewrap();}catch(e){}</script>
+<script>
+/* ============================================================
+   GRANDLAB JOB CARD — Supabase, reception login.
+   Writes to gl_jobs (which the TV board reads live).
+   ============================================================ */
+const SUPABASE_URL="https://db.grandlab.com.my";
+const SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk1NTA1MzQ0LCJleHAiOjE5NTMxODUzNDR9.0bpqXnozYeGoVm7S5F7I9SGCrD6yrv25IgGG-ql7SZA";
+
+const STAGES=[
+  {key:"upcoming",label:"Upcoming Reservation",short:"Upcoming",color:"#9CA3AF"},
+  {key:"carwash",label:"Car Wash",short:"Car Wash",color:"#2563EB"},
+  {key:"vacuum",label:"Vacuum",short:"Vacuum",color:"#0891B2"},
+  {key:"polish",label:"Polish In Progress",short:"Polish",color:"#7C3AED"},
+  {key:"coating",label:"Coating In Progress",short:"Coating",color:"#9333EA"},
+  {key:"interior",label:"Interior Washing",short:"Interior",color:"#0D9488"},
+  {key:"wrapping",label:"Wrapping In Progress",short:"Wrapping",color:"#DB2777"},
+  {key:"ppf",label:"PPF In Progress",short:"PPF",color:"#C026D3"},
+  {key:"tinting",label:"Tinting In Progress",short:"Tinting",color:"#4F46E5"},
+  {key:"finaltouch",label:"Final Checking",short:"Final Check",color:"#D97706"},
+  {key:"done",label:"Ready",short:"Ready",color:"#16A34A"},
+];
+const stageOf=k=>STAGES.find(s=>s.key===k)||STAGES[0];
+
+const $=id=>document.getElementById(id);
+let sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'gl_auth'}});
+let JOBS=[], EDITING=null, CUR_TYPE='walkin', foundProfile=null, CAR_PACKAGES=[];
+let JC_EXISTING=false, JC_REFERRER=null;   // returning-detect + matched referrer
+let CFG={staff_list:[],technicians:[],workshops:[],showrooms:[],bosses:[],imgbb_key:''};
+let SERVICES_CAT=[];   // gl_services catalog for the picker
+let CUST_CARS=[];      // current customer's vehicles
+let WALKIN_CARS=[];    // walk-in customer's cars (no gl_vehicles rows)
+let PHOTOS=[];         // uploaded photo URLs for current job
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* Tapable date+time picker. Returns a Promise that resolves to
+   {date:'YYYY-MM-DD', time:'HH:MM'} on Confirm, or null on Cancel.
+   Replaces the old typed prompt() so staff pick from a calendar. */
+var _dtResolve=null;
+function pickDateTime(opts){
+  opts=opts||{};
+  $('dtPickerTitle').textContent=opts.title||'Choose date & time';
+  $('dtPickerDate').value=opts.date||'';
+  $('dtPickerTime').value=opts.time||'10:00';
+  // don't allow past dates for a reschedule
+  const today=new Date(); const tstr=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  $('dtPickerDate').min=tstr;
+  $('dtPickerOv').classList.add('show');
+  setTimeout(()=>{ try{$('dtPickerDate').focus();}catch(e){} },50);
+  return new Promise(res=>{ _dtResolve=res; });
+}
+function dtPickerConfirm(){
+  const d=$('dtPickerDate').value, t=$('dtPickerTime').value||'10:00';
+  if(!d){ alert('Please choose a date.'); return; }
+  $('dtPickerOv').classList.remove('show');
+  if(_dtResolve){ _dtResolve({date:d, time:t}); _dtResolve=null; }
+}
+function dtPickerCancel(){
+  $('dtPickerOv').classList.remove('show');
+  if(_dtResolve){ _dtResolve(null); _dtResolve=null; }
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+/* ---------- LOGIN ---------- */
+async function boot(){
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session){ $('gate').classList.add('hidden'); start(); }
+  else $('gate').classList.remove('hidden');
+}
+async function doLogin(){
+  const email=$('loginEmail').value.trim(), pass=$('loginPass').value;
+  $('loginErr').textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email,password:pass});
+  if(error){ $('loginErr').textContent='Login failed: '+error.message; return; }
+  $('loginErr').textContent=''; $('gate').classList.add('hidden'); start();
+}
+
+/* ---------- START / REALTIME ---------- */
+async function start(){
+  setSync(true);
+  await loadConfig();
+  await loadServicesCat();
+  jcLoadBrands();
+  await loadJobs();
+  sb.channel('jobs-rt').on('postgres_changes',{event:'*',schema:'public',table:'gl_jobs'},()=>loadJobs()).subscribe();
+  loadAppointments();
+  // prefill from plate scanner (?plate=...&phone=...)
+  const qs=new URLSearchParams(location.search);
+  const qp=qs.get('plate'), qph=qs.get('phone');
+  if(qp||qph){
+    showView('form'); newJob(); setType('walkin');
+    if(qph){ $('f_hp').value=qph; if(typeof _doLookup==='function') await _doLookup(); }
+    if(qp){ $('f_plate').value=qp.toUpperCase(); if(!foundProfile && typeof _doPlateLookup==='function') await _doPlateLookup(); }
+  }
+}
+async function loadConfig(){
+  const {data,error}=await sb.from('gl_board_config').select('*').eq('id',1).maybeSingle();
+  if(error){ console.error('loadConfig error',error); }
+  if(data){
+    CFG.staff_list = Array.isArray(data.staff_list)?data.staff_list:(data.staff_list?JSON.parse(data.staff_list):[]);
+    CFG.technicians= Array.isArray(data.technicians)?data.technicians:(data.technicians?JSON.parse(data.technicians):[]);
+    CFG.workshops  = Array.isArray(data.workshops)?data.workshops:(data.workshops?JSON.parse(data.workshops):[]);
+    CFG.showrooms  = Array.isArray(data.showrooms)?data.showrooms:(data.showrooms?JSON.parse(data.showrooms):[]);
+    CFG.bosses     = Array.isArray(data.bosses)?data.bosses:(data.bosses?JSON.parse(data.bosses):[]);
+    CFG.imgbb_key  = data.imgbb_key||'';
+  }
+  await loadSlotTimes_();
+  renderSettings();
+}
+/* load the same booking time slots the sheet uses, so job card and sheet always match */
+async function loadSlotTimes_(){
+  let times=["9:00 AM","10:00 AM","11:00 AM","12:00 PM","2:00 PM","3:00 PM","4:00 PM","5:00 PM"];
+  try{
+    const {data}=await sb.from('gl_settings').select('data').eq('id','booking').maybeSingle();
+    if(data&&data.data&&Array.isArray(data.data.times)&&data.data.times.length){
+      times=data.data.times.map(t=>String(t).trim());
+    }
+  }catch(e){}
+  const sel=$('f_slot'); if(!sel) return;
+  const cur=sel.value;
+  // show each time TWICE (2 slots per time), no custom-time option
+  const doubled=[];
+  times.forEach(t=>{ doubled.push(t); doubled.push(t); });
+  sel.innerHTML='<option value="">— select time —</option>'+
+    doubled.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  if(cur) sel.value=cur;
+}
+async function loadServicesCat(){
+  const {data}=await sb.from('gl_services').select('name,category,base_price').order('category');
+  SERVICES_CAT=data||[];
+  // build a datalist for the service picker
+  let dl=$('svcDatalist'); if(!dl){ dl=document.createElement('datalist'); dl.id='svcDatalist'; document.body.appendChild(dl); }
+  dl.innerHTML=SERVICES_CAT.map(s=>`<option value="${esc(s.name)}">`).join('');
+}
+
+/* ---------- car brand/model/type picker (same as plate scanner) ---------- */
+let JC_BRANDS=[], JC_MODELS={}, JC_TYPES=[], JC_PENDING_TYPE=null;
+async function jcLoadBrands(){
+  const {data}=await sb.from('gl_car_brands').select('id,name,active,sort_order').eq('active',true).order('sort_order',{ascending:true});
+  JC_BRANDS=data||[];
+  const sel=$('f_brand');
+  if(sel) sel.innerHTML='<option value="">— select brand —</option>'+JC_BRANDS.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')+'<option value="__other">Other / not listed</option>';
+  jcLoadTypes();
+}
+async function jcLoadTypes(){
+  if(JC_TYPES.length){ jcFillType(); return; }
+  const {data}=await sb.from('gl_car_models').select('type').eq('active',true);
+  const set=new Set((data||[]).map(r=>(r.type||'').trim()).filter(Boolean));
+  JC_TYPES=[...set].sort();
+  jcFillType();
+}
+function jcFillType(){
+  const sel=$('f_cartype'); if(!sel) return;
+  const cur=JC_PENDING_TYPE!=null?JC_PENDING_TYPE:sel.value;
+  if(JC_TYPES.length){ sel.innerHTML='<option value="">—</option>'+JC_TYPES.map(t=>`<option>${esc(t)}</option>`).join(''); }
+  if(cur){
+    if(![...sel.options].some(o=>o.value===cur||o.textContent===cur)){ const o=document.createElement('option'); o.value=cur;o.textContent=cur; sel.appendChild(o); }
+    sel.value=cur;
+  }
+  JC_PENDING_TYPE=null;
+}
+async function jcBrandChange(){
+  const bid=$('f_brand').value;
+  const modelSel=$('f_modelsel'), modelInput=$('f_model');
+  if(!bid||bid==='__other'){ modelSel.style.display='none'; modelInput.style.display='block'; modelInput.value=''; return; }
+  modelSel.style.display='block'; modelInput.style.display='none';
+  modelSel.innerHTML='<option>Loading…</option>';
+  let models=JC_MODELS[bid];
+  if(!models){
+    const {data}=await sb.from('gl_car_models').select('name,type').eq('brand_id',bid).eq('active',true).order('sort_order',{ascending:true});
+    models=data||[]; JC_MODELS[bid]=models;
+  }
+  const brandName=(JC_BRANDS.find(b=>String(b.id)===String(bid))||{}).name||'';
+  modelSel.innerHTML='<option value="">— select model —</option>'+
+    models.map(m=>`<option value="${esc(m.name)}" data-type="${esc(m.type||'')}">${esc(m.name)}</option>`).join('')+
+    '<option value="__other">Other / not listed</option>';
+  modelSel.dataset.brand=brandName;
+}
+function jcModelChange(){
+  const sel=$('f_modelsel'), modelInput=$('f_model');
+  const val=sel.value;
+  if(val==='__other'){ sel.style.display='none'; modelInput.style.display='block'; modelInput.value=''; modelInput.focus(); return; }
+  if(!val){ modelInput.value=''; return; }
+  const brand=sel.dataset.brand||'';
+  modelInput.value=(brand?brand+' ':'')+val;
+  const opt=sel.options[sel.selectedIndex];
+  jcSetType(opt?opt.getAttribute('data-type'):'');
+}
+function jcSetType(t){
+  const sel=$('f_cartype'); if(!sel) return;
+  t=(t||'').trim(); if(!t) return;
+  if(!JC_TYPES.length){ JC_PENDING_TYPE=t; }
+  if(![...sel.options].some(o=>o.value===t||o.textContent===t)){ const o=document.createElement('option'); o.value=t;o.textContent=t; sel.appendChild(o); }
+  sel.value=t;
+}
+function setSync(on){ $('sdot').classList.toggle('on',on); $('syncTxt').textContent=on?'Live':'Offline'; }
+
+async function loadJobs(){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const {data,error}=await sb.from('gl_jobs').select('*').order('created_at',{ascending:false});
+  if(error){ setSync(false); return; }
+  JOBS=data||[]; setSync(true);
+  await refreshModelsFromWalkin_();   // pull latest car models corrected in the scanner
+  renderList(); renderReport();
+}
+
+/* When a model is fixed in the plate scanner it updates gl_walkin, but jobs
+   already created keep their old gl_jobs.model. Here we overlay the newest
+   model from gl_walkin (by plate) onto ACTIVE jobs so the correction shows up
+   automatically. Server-side query by the exact plates on the board only
+   (gl_walkin has 5000+ rows — never fetch-all). Display-only; the job row in
+   the DB is not changed. */
+async function refreshModelsFromWalkin_(){
+  try{
+    const active=(JOBS||[]).filter(j=>j.status!=='paid'&&j.status!=='unpaid'&&j.status!=='voided'&&j.status!=='absent'&&j.status!=='rescheduled'&&!j.no_show);
+    // collect plates in both original and uppercase form (gl_walkin casing may differ)
+    const rawPlates=active.map(j=>String(j.plate||'').trim()).filter(Boolean);
+    const plateSet=new Set();
+    rawPlates.forEach(p=>{ plateSet.add(p); plateSet.add(p.toUpperCase()); });
+    const plates=[...plateSet];
+    if(!plates.length) return;
+    const {data}=await sb.from('gl_walkin').select('plate,model').in('plate',plates);
+    if(!data||!data.length) return;
+    // newest/most-complete model per plate
+    const best={};
+    data.forEach(r=>{
+      const p=String(r.plate||'').trim().toUpperCase();
+      const m=String(r.model||'').trim();
+      if(!p||!m) return;
+      if(!best[p]) best[p]=m;              // first non-empty wins (query order)
+    });
+    JOBS.forEach(j=>{
+      const p=String(j.plate||'').trim().toUpperCase();
+      if(best[p] && best[p]!==String(j.model||'').trim()){ j.model=best[p]; }
+    });
+  }catch(e){ /* non-fatal: keep existing models */ }
+}
+
+function showView(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('a'));
+  const vid = v==='detail'?'detail':(v==='new'?'form':v);
+  $('view-'+vid).classList.add('a');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('a',b.dataset.view===v));
+  $('hdrSub').textContent={list:'All jobs',new:'New job card',report:'Daily report',detail:'Job details',absent:'Absent / no-show',settings:'Manage lists'}[v]||'';
+  if(v==='settings') renderSettings();
+}
+
+/* ---------- LIST ---------- */
+function jobLabel(j){
+  if(j.name) return j.name;
+  if(j.workshop_name) return j.workshop_name;
+  return '(no name)';
+}
+function typeTag(j){
+  const map={walkin:'',appointment:'APPT',workshop:'WORKSHOP',showroom:'SHOWROOM',boss:'BOSS'};
+  const t=map[j.cust_type]; if(!t)return '';
+  return `<span class="pill" style="background:var(--bg3);color:var(--text2);margin-left:4px">${t}</span>`;
+}
+function renderList(){
+  const el=$('jobList');
+  const active=JOBS.filter(j=>j.status!=='paid' && j.status!=='unpaid' && j.status!=='voided' && j.status!=='absent' && j.status!=='rescheduled' && !j.no_show);
+  if(!active.length){ el.innerHTML='<div class="empty">No active jobs. Tap <b>New</b> to open one.</div>'; return; }
+  el.innerHTML=active.map(j=>{
+    const st=stageOf(j.stage);
+    return `<div class="job-card" onclick="openJob('${j.id}')">
+      <div class="stage-dot" style="background:${st.color}"></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700">${esc(jobLabel(j))} ${j.is_new?'<span class="pill" style="background:var(--info-bg);color:var(--info-text)">NEW</span>':''}${typeTag(j)}</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px">${esc(j.model||'')} · <span class="plate-badge">${esc(j.plate||'')}</span></div>
+        <div style="font-size:11px;color:${st.color};margin-top:4px;font-weight:700">${st.label}</div>
+      </div>
+      <button title="Reschedule to another day" onclick='event.stopPropagation();rescheduleJob("${j.id}")' style="flex:0 0 auto;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:6px 8px;margin-right:4px;cursor:pointer"><i class="ti ti-calendar-event"></i></button>
+      <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- APPOINTMENTS waiting to convert ---------- */
+async function loadAppointments(){
+  // widen the query window by a day each side, then filter to "today" by local date
+  const s=new Date(); s.setHours(0,0,0,0); s.setDate(s.getDate()-1);
+  const e=new Date(); e.setHours(23,59,59,999); e.setDate(e.getDate()+1);
+  const {data}=await sb.from('gl_bookings').select('*')
+    .gte('scheduled_at',s.toISOString()).lte('scheduled_at',e.toISOString())
+    .in('status',['pending','confirmed']).order('scheduled_at');
+  const todayStr=new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD local
+  const appts=(data||[]).filter(a=>{
+    if(!a.scheduled_at) return false;
+    return new Date(a.scheduled_at).toLocaleDateString('en-CA')===todayStr;
+  });
+  const converted=new Set(JOBS.map(j=>j.booking_id).filter(Boolean));
+  const waiting=appts.filter(a=>!converted.has(a.id));
+  const el=$('apptWaiting');
+  if(!waiting.length){
+    el.innerHTML='';
+    return;
+  }
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-size:12px;font-weight:700;color:var(--text2)"><i class="ti ti-calendar"></i> Today's appointments — tap to open job card</div>
+    </div>`+
+    waiting.map(a=>{
+      const n=noteField(a.notes,'Name'), plate=noteField(a.notes,'Plate'), car=noteField(a.notes,'Car');
+      const t=a.scheduled_at?new Date(a.scheduled_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+      return `<div class="job-card" style="border-color:var(--gold)">
+        <div class="stage-dot" style="background:#9CA3AF"></div>
+        <div style="flex:1;min-width:0;cursor:pointer" onclick='convertAppt(${JSON.stringify(a).replace(/'/g,"&#39;")})'>
+          <div style="font-weight:700">${esc(n||'(appt)')} <span style="font-size:11px;color:var(--text3)">${t}</span></div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">${esc(car||'')} · <span class="plate-badge">${esc(plate||'')}</span></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">${esc(a.service_name||'')}</div>
+        </div>
+        <button title="Reschedule date/time" onclick='event.stopPropagation();rescheduleAppt(${JSON.stringify(a).replace(/'/g,"&#39;")})' style="flex:0 0 auto;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:6px 8px;margin-right:6px;cursor:pointer"><i class="ti ti-calendar-event"></i></button>
+        <button title="Mark absent / no-show" onclick='event.stopPropagation();apptAbsent(${JSON.stringify(a).replace(/'/g,"&#39;")})' style="flex:0 0 auto;background:transparent;border:1px solid #C0392B;color:#C0392B;border-radius:8px;padding:6px 8px;margin-right:6px;cursor:pointer"><i class="ti ti-user-x"></i></button>
+        <button title="Delete this appointment" onclick='event.stopPropagation();deleteAppt(${JSON.stringify(a).replace(/'/g,"&#39;")})' style="flex:0 0 auto;background:transparent;border:1px solid #888;color:#888;border-radius:8px;padding:6px 8px;margin-right:6px;cursor:pointer"><i class="ti ti-trash"></i></button>
+        <i class="ti ti-arrow-right" style="color:var(--gold)" onclick='convertAppt(${JSON.stringify(a).replace(/'/g,"&#39;")})'></i>
+      </div>`;
+    }).join('')+'<div style="height:14px"></div>';
+}
+function noteField(notes,key){ if(!notes)return''; const m=notes.match(new RegExp(key+':\\s*([^|\\[]+)')); return m?m[1].trim():''; }
+
+/* Delete an appointment (booking) entirely — for accidental duplicates.
+   Removes the row from gl_bookings so it's gone everywhere. */
+async function deleteAppt(a){
+  if(!a || !a.id){ toast('No appointment to delete'); return; }
+  const who=noteField(a.notes,'Name')||a.service_name||'this appointment';
+  const plate=noteField(a.notes,'Plate')||'';
+  if(!confirm('Delete this appointment permanently?\n\n'+who+(plate?' · '+plate:'')+'\n\nThis removes it from the system.')) return;
+  const {error}=await sb.from('gl_bookings').delete().eq('id',a.id);
+  if(error){ alert('Delete failed: '+error.message); return; }
+  toast('Appointment deleted');
+  await loadJobs(); loadAppointments();
+}
+
+/* Mark an appointment as Absent / No-show. Creates a job row (so it appears in
+   the Absent tab with the Remind button) flagged no_show=true, and marks the
+   booking done so it leaves the appointment list. */
+async function apptAbsent(a){
+  if(!a || !a.id){ toast('No appointment'); return; }
+  const who=noteField(a.notes,'Name')||'';
+  const plate=noteField(a.notes,'Plate')||'';
+  const car=noteField(a.notes,'Car')||'';
+  const phone=noteField(a.notes,'Phone')||noteField(a.notes,'Contact')||a.phone||'';
+  if(!confirm('Mark '+(who||'this customer')+' as ABSENT / no-show?\n\nThey will appear in the Absent tab to send a reschedule reminder.')) return;
+  // create a job flagged no_show so it shows in the Absent tab.
+  // gl_jobs uses `services` (JSON array), NOT service_name.
+  const svcArr = Array.isArray(a.services) ? a.services
+    : (a.service_name ? [{desc:a.service_name, price:0}] : []);
+  const jobRow={
+    id:uid(),
+    booking_id:a.id, cust_type:'walkin',
+    name:who, hp:phone, plate:plate||'N/A', model:car,
+    services:svcArr,
+    stage:'upcoming', status:'absent',
+    no_show:true, no_show_at:new Date().toISOString(),
+    created_at:Date.now()
+  };
+  const {error:je}=await sb.from('gl_jobs').insert(jobRow);
+  if(je){ alert('Failed: '+je.message); return; }
+  // mark the booking done so it leaves the appointment list
+  try{ await sb.from('gl_bookings').update({status:'done'}).eq('id',a.id); }catch(e){}
+  toast('Marked absent · moved to Absent tab');
+  await loadJobs(); loadAppointments();
+}
+
+/* Reschedule a booking to a new date/time. Updates gl_bookings.scheduled_at.
+   Keeps the same time if only the date is changed. Receptionist-friendly:
+   pre-fills the current date/time, she edits and confirms. */
+async function rescheduleAppt(a){
+  if(!a || !a.id){ toast('No booking to reschedule'); return; }
+  const cur=a.scheduled_at?new Date(a.scheduled_at):new Date();
+  const curDate=`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+  const curTime=`${String(cur.getHours()).padStart(2,'0')}:${String(cur.getMinutes()).padStart(2,'0')}`;
+  const who=noteField(a.notes,'Name')||a.service_name||'this booking';
+
+  const picked=await pickDateTime({title:`Reschedule ${who}`, date:curDate, time:curTime});
+  if(!picked) return;                              // cancelled
+  const newDate=picked.date, newTime=picked.time;
+
+  // build local datetime -> ISO (keeps Malaysia local time correctly)
+  const [Y,M,D]=newDate.split('-').map(Number);
+  const [h,mi]=newTime.split(':').map(Number);
+  const dt=new Date(Y, M-1, D, h, mi, 0);
+  if(isNaN(dt.getTime())){ alert('That date/time is not valid.'); return; }
+
+  if(!confirm(`Move ${who} to:\n${newDate} at ${newTime}?`)) return;
+  const {error}=await sb.from('gl_bookings').update({scheduled_at:dt.toISOString()}).eq('id',a.id);
+  if(error){ alert('Reschedule failed: '+error.message); return; }
+  toast('Booking moved to '+newDate+' '+newTime);
+  await loadJobs(); loadAppointments();
+}
+
+/* Find a booking on ANY day (by plate / phone / name) and reschedule it.
+   For fixing a booking the receptionist put on the wrong day — it won't be in
+   today's list, so she searches for it here. */
+async function findRescheduleBooking(){
+  const q=prompt('Reschedule a booking on another day.\n\nSearch by plate, phone, or name:');
+  if(q===null) return;
+  const term=q.trim(); if(!term){ return; }
+  // pull upcoming + recent pending/confirmed bookings and match in-browser on notes
+  const from=new Date(); from.setDate(from.getDate()-3);
+  const to=new Date();   to.setDate(to.getDate()+120);
+  const {data,error}=await sb.from('gl_bookings').select('*')
+    .gte('scheduled_at',from.toISOString()).lte('scheduled_at',to.toISOString())
+    .in('status',['pending','confirmed']).order('scheduled_at');
+  if(error){ alert('Search failed: '+error.message); return; }
+  const t=term.toLowerCase();
+  const hits=(data||[]).filter(a=>{
+    const blob=((a.notes||'')+' '+(a.service_name||'')).toLowerCase();
+    return blob.includes(t);
+  });
+  if(!hits.length){ alert('No pending booking found for "'+term+'".'); return; }
+  // build a numbered chooser
+  const lines=hits.slice(0,15).map((a,i)=>{
+    const d=a.scheduled_at?new Date(a.scheduled_at):null;
+    const when=d?`${d.toLocaleDateString('en-GB')} ${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`:'(no date)';
+    const nm=noteField(a.notes,'Name')||''; const pl=noteField(a.notes,'Plate')||'';
+    return `${i+1}. ${when} — ${nm} ${pl} — ${a.service_name||''}`;
+  }).join('\n');
+  const pick=prompt('Which booking? Enter the number:\n\n'+lines);
+  if(pick===null) return;
+  const idx=parseInt(pick,10)-1;
+  if(isNaN(idx)||idx<0||idx>=hits.length){ alert('Invalid choice.'); return; }
+  rescheduleAppt(hits[idx]);
+}
+
+function convertAppt(a){
+  newJob();
+  EDITING={booking_id:a.id, cust_type:'appointment'};
+  if(a.scheduled_at){ const d=new Date(a.scheduled_at); EDITING.appt=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+  $('f_name').value=noteField(a.notes,'Name')||'';
+  $('f_plate').value=noteField(a.notes,'Plate')||'';
+  $('f_model').value=noteField(a.notes,'Car')||'';
+  $('f_hp').value=noteField(a.notes,'Phone')||'';
+  $('f_hp2').value=noteField(a.notes,'Phone')||'';
+  SVCS=[{staff:'',desc:a.service_name||'',price:''}];
+  if(a.amount_paid){ $('f_deposit').value='yes'; toggleDep(); $('f_depamt').value=a.amount_paid; const dd=noteField(a.notes,'DepDate'); if(dd&&$('f_depdate'))$('f_depdate').value=isoDate(dd); }
+  setType('appointment'); renderSvcs();
+  // carry the marketing source + referral from the booking (if it had them)
+  if($('f_leadsrc')){ $('f_leadsrc').value = a.lead_source || 'app_booking'; onJcLeadSource(); }
+  if(a.referral_by_name){ JC_REFERRER={name:a.referral_by_name, ref:a.referral_by_ref||''};
+    if($('f_refphone')) $('f_refphone').value=a.referral_by_ref||'';
+    if($('f_reffound')){ $('f_reffound').style.color='#16A34A'; $('f_reffound').textContent='✓ '+a.referral_by_name+' (from booking)'; } }
+  const coat=noteField(a.notes,'CoatingBalance'); if(coat) toast('Coating balance: '+coat+' left');
+  // resolve the customer so customer_id gets saved (needed for package deduct)
+  if(a.customer_id){ foundProfile={id:a.customer_id}; }
+  _doLookup(); // phone lookup fills foundProfile + cars + package chips
+}
+
+/* ---------- NEW JOB FORM ---------- */
+let SVCS=[], DEFS=[];
+function newJob(){
+  EDITING=null; CUR_TYPE='walkin'; foundProfile=null; CAR_PACKAGES=[]; CUST_CARS=[]; WALKIN_CARS=[]; PHOTOS=[]; SEL_TECHS=[];
+  JC_EXISTING=false; JC_REFERRER=null;
+  if($('f_leadsrc')){$('f_leadsrc').value='';$('f_leadsrc').style.borderColor='';} if($('jcReferralWrap'))$('jcReferralWrap').style.display='none';
+  if($('f_campaign'))$('f_campaign').value=''; if($('jcCampaignWrap'))$('jcCampaignWrap').style.display='none';
+  if($('f_reffound'))$('f_reffound').textContent=''; if($('jcRetBadge'))$('jcRetBadge').textContent='';
+  if($('f_slot')){ $('f_slot').value=''; }
+  if($('f_attendee')) $('f_attendee').value='';
+  ['f_name','f_model','f_plate','f_hp','f_hp2','f_email','f_sentby','f_depamt','f_depdate'].forEach(i=>{if($(i))$(i).value='';});
+  if($('f_brand'))$('f_brand').value=''; if($('f_cartype'))$('f_cartype').value='';
+  if($('f_modelsel')){ $('f_modelsel').style.display='none'; } if($('f_model'))$('f_model').style.display='block';
+  $('f_deposit').value='no'; toggleDep(); $('custFound').textContent=''; $('pkgChips').innerHTML='';
+  $('f_carsel').innerHTML='<option value="__new__">+ Add new car</option>';
+  SVCS=[{staff:'',desc:'',price:''}]; DEFS=[];
+  populateStaffDropdown();
+  setType('walkin'); renderSvcs(); renderDefs(); renderPhotos();
+  showView('new');
+}
+function setType(t){
+  CUR_TYPE=t;
+  if(typeof checkCompanyName==='function') setTimeout(checkCompanyName,0);
+  document.querySelectorAll('.type-tab').forEach(x=>x.classList.toggle('a',x.dataset.type===t));
+  const isWalk=(t==='walkin'||t==='appointment'), isWork=t==='workshop', isShow=t==='showroom', isBoss=t==='boss';
+  // org card (workshop/showroom/boss name)
+  $('orgCard').style.display=(isWork||isShow||isBoss)?'block':'none';
+  if(isWork){ $('orgLabel').textContent='Workshop'; $('orgSelLabel').textContent='Which workshop'; $('sentByWrap').style.display='block'; fillOrg(CFG.workshops); }
+  if(isShow){ $('orgLabel').textContent='Showroom'; $('orgSelLabel').textContent='Which showroom'; $('sentByWrap').style.display='block'; fillOrg(CFG.showrooms); }
+  if(isBoss){ $('orgCard').style.display='none'; } // boss uses a name dropdown in cust block instead
+  // customer phone block: only walk-in needs phone lookup; boss uses boss dropdown
+  $('custBlock').querySelector('.ff').style.display=isWalk?'block':'none'; // phone field
+  $('bossNameWrap').style.display=isBoss?'block':'none';
+  if(isBoss) fillBoss();
+  // hide "Customer Name" for boss/workshop/showroom (they don't give it)
+  const nameFf=$('custNameWrap'); if(nameFf) nameFf.style.display=isWalk?'block':'none';
+  // hp/email row: walk-in only
+  $('hpEmailRow').style.display=isWalk?'grid':'none';
+  // car-pick dropdown: walk-in (customer's cars) or boss (boss's saved cars)
+  $('carSearchWrap').style.display=(isWalk||isBoss)?'block':'none';
+  // photos + defects: walk-in (and showroom) — workshop is just a record
+  $('photoCard').style.display=isWalk?'block':'none';
+  $('defCard').style.display=isWalk?'block':'none';
+  // deposit: walk-in only
+  $('depCard').style.display=isWalk?'block':'none';
+  // price note + total: boss has no price
+  const noPrice=isBoss;
+  $('totalWrap').style.display=noPrice?'none':'block';
+  $('svcPriceNote').textContent=noPrice?'(no price for boss/company)':'';
+  renderSvcs();
+}
+function fillOrg(list){
+  $('f_org').innerHTML='<option value="">— select —</option>'+(list||[]).map(n=>`<option>${esc(n)}</option>`).join('');
+}
+function fillBoss(){
+  $('f_boss').innerHTML='<option value="">— select boss —</option>'+(CFG.bosses||[]).map(n=>`<option>${esc(n)}</option>`).join('');
+  $('f_boss').onchange=onBossSel;
+}
+function onBossSel(){
+  // load this boss's previously-used cars so staff can pick instead of retyping
+  const boss=$('f_boss').value;
+  const cars=[];
+  const seen=new Set();
+  JOBS.filter(j=>j.cust_type==='boss' && (j.workshop_name===boss||j.name===boss)).forEach(j=>{
+    const key=(j.plate||'')+'|'+(j.model||'');
+    if(j.plate && !seen.has(key)){ seen.add(key); cars.push({id:'b_'+key,make:'',model:j.model,plate:j.plate}); }
+  });
+  CUST_CARS=cars;
+  $('f_carsel').innerHTML=cars.map(c=>`<option value="${c.id}">${esc(c.model||'')} · ${esc(c.plate||'')}</option>`).join('')+'<option value="__new__">+ Add new car</option>';
+  if(cars.length){ onCarSel(); } else { $('f_model').value=''; $('f_plate').value=''; }
+}
+let SEL_TECHS=[];
+function populateStaffDropdown(){
+  renderTechChips();
+  const sel=$('f_attendee'); if(sel){
+    const cur=sel.value;
+    sel.innerHTML='<option value="">— select —</option>'+(CFG.staff_list||[]).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    if(cur) sel.value=cur;
+  }
+}
+function renderTechChips(){
+  const el=$('techChips'); if(!el)return;
+  if(!(CFG.technicians||[]).length){ el.innerHTML='<span style="font-size:12px;color:var(--text3)">Add technicians in Settings first</span>'; return; }
+  el.innerHTML=(CFG.technicians||[]).map(n=>{
+    const on=SEL_TECHS.includes(n);
+    return `<span onclick="toggleTech('${esc(n).replace(/'/g,"&#39;")}')" style="cursor:pointer;font-size:13px;font-weight:700;padding:7px 12px;border-radius:20px;border:1.5px solid ${on?'var(--gold)':'var(--border)'};background:${on?'var(--gold)':'var(--bg)'};color:${on?'#111':'var(--text2)'}">${esc(n)}</span>`;
+  }).join('');
+}
+function toggleTech(n){
+  const i=SEL_TECHS.indexOf(n);
+  if(i>=0)SEL_TECHS.splice(i,1); else SEL_TECHS.push(n);
+  renderTechChips();
+}
+function onSlotChange(){
+  // custom-time option removed; nothing to toggle. Kept as a no-op so the
+  // select's onchange handler doesn't error.
+}
+function checkCompanyName(){
+  const hint=$('companyHint'); if(!hint) return;
+  const v=($('f_name')?$('f_name').value:'').toUpperCase();
+  // only nudge on the Walk-in tab
+  const isWalkin = (typeof CUR_TYPE!=='undefined' && CUR_TYPE==='walkin');
+  const companyWords=['SDN BHD','SDN. BHD','BHD','ENTERPRISE','TRADING','MOTOR','MOTORS','AUTO','AUTOMOBILE','WORKSHOP','SERVICES','SVC','RESOURCES','GROUP','HOLDINGS','CORPORATION','CORP','VENTURES','MARKETING','SUPPLY','SUPPLIES','LOGISTICS','RENTAL','RENT A CAR','CARS','GARAGE'];
+  const looksCompany = companyWords.some(w=>v.includes(w));
+  hint.style.display = (isWalkin && looksCompany && v.length>=3) ? 'block':'none';
+}
+
+function renderSvcs(){
+  const noPrice=CUR_TYPE==='boss';
+  $('svcList').innerHTML=SVCS.map((s,i)=>`
+    <div class="svc-row">
+      <input class="svc-code" placeholder="#" value="${esc(s.staff||'')}" oninput="SVCS[${i}].staff=this.value">
+      <input class="svc-desc" list="svcDatalist" placeholder="Type or tap ▾ to pick" value="${esc(s.desc||'')}" oninput="SVCS[${i}].desc=this.value;svcAutoPrice(${i})">
+      <button class="svc-pick-btn" onclick="openSvcPicker(${i})" title="Browse services"><i class="ti ti-chevron-down"></i></button>
+      ${noPrice?'':`<input class="svc-price" type="number" inputmode="decimal" placeholder="0.00" value="${s.price||''}" oninput="SVCS[${i}].price=this.value;svcTotal()">`}
+      <button class="x-btn" onclick="SVCS.splice(${i},1);renderSvcs();svcTotal()">&times;</button>
+    </div>`).join('');
+  svcTotal();
+}
+function svcAutoPrice(i){
+  // when a catalog service is picked, prefill its base_price (editable)
+  const s=SVCS[i]; if(!s)return;
+  const match=SERVICES_CAT.find(x=>x.name===s.desc);
+  if(match && (!s.price||s.price==='') && match.base_price){ s.price=match.base_price; renderSvcs(); }
+}
+function addSvc(){ SVCS.push({staff:'',desc:'',price:''}); renderSvcs(); }
+
+/* ---------- searchable service picker (shared style with booking) ---------- */
+let _svcPickIdx=-1;
+function openSvcPicker(i){ _svcPickIdx=i; $('svcPickerSearch').value=''; renderSvcPicker(); $('svcPickerOv').classList.add('show'); setTimeout(()=>$('svcPickerSearch').focus(),50); }
+function closeSvcPicker(){ $('svcPickerOv').classList.remove('show'); _svcPickIdx=-1; }
+function renderSvcPicker(){
+  const q=($('svcPickerSearch').value||'').toLowerCase().trim();
+  const list=SERVICES_CAT.filter(s=>!q || (s.name||'').toLowerCase().includes(q) || (s.category||'').toLowerCase().includes(q));
+  if(!list.length){ $('svcPickerList').innerHTML='<div class="picker-empty">No matching service.</div>'; return; }
+  const groups={}; const order=[];
+  list.forEach(s=>{ const c=s.category||'Other'; if(!groups[c]){groups[c]=[];order.push(c);} groups[c].push(s); });
+  window._pickMap=list; // reference by index into filtered list
+  $('svcPickerList').innerHTML=order.map(c=>`
+    <div class="picker-cat">${esc(c)}</div>
+    ${groups[c].map(s=>{ const idx=list.indexOf(s); return `<div class="picker-item" onclick="pickSvc(${idx})">
+      <span>${esc(s.name)}</span>${s.base_price?`<span class="pp">RM${Number(s.base_price).toFixed(0)}</span>`:''}
+    </div>`;}).join('')}
+  `).join('');
+}
+function pickSvc(idx){
+  if(_svcPickIdx<0) return;
+  const s=(window._pickMap||[])[idx]; if(!s) return;
+  SVCS[_svcPickIdx].desc=s.name;
+  const price=Number(s.base_price)||0;
+  if(price>0 && (!SVCS[_svcPickIdx].price || SVCS[_svcPickIdx].price==='')) SVCS[_svcPickIdx].price=price;
+  closeSvcPicker(); renderSvcs(); svcTotal();
+}
+function svcTotal(){ const t=SVCS.reduce((a,s)=>a+(parseFloat(s.price)||0),0); $('svcTotal').textContent=t.toFixed(2); return t; }
+
+function renderDefs(){
+  $('defList').innerHTML=DEFS.map((d,i)=>`
+    <div class="def-row">
+      <input placeholder="Defect / issue note" value="${esc(d.note||'')}" oninput="DEFS[${i}].note=this.value">
+      <select onchange="DEFS[${i}].status=this.value">
+        <option value="noted"${d.status==='noted'?' selected':''}>Noted</option>
+        <option value="informed"${d.status==='informed'?' selected':''}>Informed</option>
+        <option value="fixed"${d.status==='fixed'?' selected':''}>Fixed</option>
+      </select>
+      <button class="x-btn" onclick="DEFS.splice(${i},1);renderDefs()">&times;</button>
+    </div>`).join('');
+}
+function addDef(){ DEFS.push({note:'',status:'noted'}); renderDefs(); }
+function usePkg(pid){
+  const p=CAR_PACKAGES.find(x=>String(x.id)===String(pid)); if(!p)return;
+  const line={staff:'',desc:p.service_name+' (package use)',price:'0',pkg_id:p.id};
+  // if the only row is an empty placeholder, replace it; else add on top
+  if(SVCS.length===1 && !SVCS[0].desc){ SVCS[0]=line; } else { SVCS.unshift(line); }
+  renderSvcs(); toast('Added from package · '+p.remaining+' left');
+}
+function toggleDep(){ const yes=$('f_deposit').value==='yes'; $('f_depamt').disabled=!yes; if(!yes){$('f_depamt').value='';} if($('depDateWrap'))$('depDateWrap').style.display=yes?'block':'none'; }
+
+/* ---------- CUSTOMER LOOKUP (+package chips) ---------- */
+let _lt=null;
+function lookupCust(){ clearTimeout(_lt); _lt=setTimeout(_doLookup,450); }
+/* returning badge + referral helpers */
+function jcMarkReturning(){ const b=$('jcRetBadge'); if(b) b.textContent = JC_EXISTING ? '· ✓ Returning' : ''; }
+/* Meta ad campaign codes (pre-filled in the ad's WhatsApp message). Add next month's code here. */
+const JC_CAMPAIGNS=['FF-1888','FF-4888','NEWCAR-1888','AX-WRAP','NOV-GLOW','DEC-NEWCAR','JAN-FESTIVE'];
+function onJcLeadSource(){
+  const v=$('f_leadsrc').value;
+  if(v){ $('f_leadsrc').style.borderColor=''; }
+  const cw=$('jcCampaignWrap');
+  if(cw){ cw.style.display = v==='ads' ? 'block' : 'none';
+    const dl=$('jcCampaignList'); if(dl&&!dl.children.length) dl.innerHTML=JC_CAMPAIGNS.map(c=>'<option value="'+c+'">').join('');
+    if(v!=='ads'&&$('f_campaign')) $('f_campaign').value=''; }
+  $('jcReferralWrap').style.display = v==='referral' ? 'block' : 'none';
+  if(v!=='referral'){ JC_REFERRER=null; if($('f_reffound'))$('f_reffound').textContent=''; if($('f_refphone'))$('f_refphone').value=''; }
+}
+let _jcreft=null;
+/* Normalize a Malaysian phone to 60-prefixed digits for consistent storage. */
+function normMY_(raw){
+  let d=(raw||'').replace(/\D/g,'');
+  if(!d) return '';
+  if(d.startsWith('60')) return d;
+  if(d.startsWith('0'))  return '60'+d.slice(1);
+  return '60'+d;
+}
+function jcLookupReferrer(){ clearTimeout(_jcreft); _jcreft=setTimeout(_jcDoRefLookup,450); }
+async function _jcDoRefLookup(){
+  const digits=normMY_(($('f_refphone').value||''));
+  JC_REFERRER=null;
+  if(digits.length<7){ $('f_reffound').textContent=''; return; }
+  $('f_reffound').style.color='var(--text2)'; $('f_reffound').textContent='Searching…';
+  const core=digits.replace(/^60/,'').replace(/^0/,'');
+  const {data:profs}=await sb.from('gl_profiles').select('id,name,phone').ilike('phone','%'+core);
+  const prof=(profs||[]).find(p=>String(p.phone||'').replace(/[^0-9]/g,'').replace(/^60/,'').replace(/^0/,'')===core)||null;
+  if(prof){ JC_REFERRER={name:prof.name||'(no name)', ref:digits}; $('f_reffound').style.color='#16A34A'; $('f_reffound').textContent='✓ '+JC_REFERRER.name+' (existing customer)'; return; }
+  try{
+    const {data:c}=await sb.rpc('gl_lookup_customer',{p_phone:digits});
+    const cust=Array.isArray(c)?c[0]:c;
+    if(cust && (cust.name||cust.phone)){ JC_REFERRER={name:cust.name||'(no name)', ref:digits}; $('f_reffound').style.color='#16A34A'; $('f_reffound').textContent='✓ '+JC_REFERRER.name+' (existing customer)'; return; }
+  }catch(e){}
+  $('f_reffound').style.color='var(--warn-text)'; $('f_reffound').textContent='⚠ Not found in our customers — check the number';
+}
+
+async function _doLookup(){
+  foundProfile=null; CAR_PACKAGES=[]; CUST_CARS=[]; WALKIN_CARS=[]; JC_EXISTING=false; $('pkgChips').innerHTML='';
+  const digits=($('f_hp').value||'').replace(/[^0-9]/g,'');
+  $('f_carsel').innerHTML='<option value="__new__">+ Add new car</option>';
+  if(digits.length<7){ $('custFound').textContent=''; return; }
+  // core = drop leading 60 (country) or 0, so 0169618299 / 60169618299 / +60169618299 all match
+  const core=digits.replace(/^60/,'').replace(/^0/,'');
+  // try profiles: match any stored format by comparing the core digits
+  const {data:profs}=await sb.from('gl_profiles').select('id,name,phone,email,tier, gl_vehicles(id,make,model,plate)').ilike('phone','%'+core);
+  const data=(profs||[]).find(p=>String(p.phone||'').replace(/[^0-9]/g,'').replace(/^60/,'').replace(/^0/,'')===core) || null;
+  if(data){
+    foundProfile=data; JC_EXISTING=true; jcMarkReturning();
+    $('custFound').innerHTML=`<span style="color:#16A34A">✓ ${esc(data.name||'')}</span>${data.tier?' · '+esc(data.tier):''}`;
+    if(data.name&&!$('f_name').value)$('f_name').value=data.name;
+    if(data.email&&!$('f_email').value)$('f_email').value=data.email;
+    $('f_hp2').value=digits;
+    CUST_CARS=data.gl_vehicles||[];
+    $('f_carsel').innerHTML=CUST_CARS.map(c=>`<option value="${c.id}">${esc([c.make,c.model].filter(Boolean).join(' '))} · ${esc(c.plate||'')}</option>`).join('')+'<option value="__new__">+ Add new car</option>';
+    if(CUST_CARS.length){ onCarSel(); }
+    loadCustPackages();
+  }else{
+    // not in profiles — check gl_walkin via the security-definer RPC (handles any format)
+    let wk=null;
+    try{
+      const {data:c}=await sb.rpc('gl_lookup_customer',{p_phone:digits});
+      const cust=Array.isArray(c)?c[0]:c;
+      const {data:cars}=await sb.rpc('gl_lookup_cars',{p_phone:digits});
+      // The RPC can miss rows when the stored phone has a "+" prefix, so also
+      // query gl_walkin directly and match on the core digits.
+      let allCars=(cars||[]).slice();
+      try{
+        const {data:wkRows}=await sb.from('gl_walkin')
+          .select('plate,model,car_type,phone').ilike('phone','%'+core).limit(50);
+        (wkRows||[]).forEach(r=>{
+          const rc=String(r.phone||'').replace(/[^0-9]/g,'').replace(/^60/,'').replace(/^0/,'');
+          if(rc!==core) return;
+          const p=String(r.plate||'').toUpperCase().replace(/\s+/g,'');
+          if(!allCars.some(x=>String(x.plate||'').toUpperCase().replace(/\s+/g,'')===p)) allCars.push(r);
+        });
+      }catch(e){}
+      // If a plate is already entered, use THAT car — a fleet customer can have
+      // many cars on one phone, and picking the first row filled the wrong model.
+      const typedPlate=($('f_plate').value||'').trim().toUpperCase().replace(/\s+/g,'');
+      const norm=p=>String(p||'').toUpperCase().replace(/\s+/g,'');
+      let car=null;
+      if(typedPlate){ car=allCars.find(x=>norm(x.plate)===typedPlate)||null; }
+      // only fall back to "any car" when we don't know the plate yet
+      if(!car && !typedPlate){ car=allCars.find(x=>x.plate||x.model)||null; }
+      if(cust||car){ wk={name:cust?cust.name:'', email:cust?cust.email:'', phone:digits,
+        plate: car?car.plate:typedPlate, model: car?car.model:'', car_type: car?car.car_type:''}; }
+      // Build the car selector so a walk-in with several cars can switch between
+      // them (previously only app-profile customers got a list).
+      const wkCars=allCars.filter(x=>x.plate||x.model);
+      if(wkCars.length){
+        WALKIN_CARS=wkCars;
+        const sel=$('f_carsel');
+        if(sel){
+          const chosen=car?norm(car.plate):'';
+          // When a plate was typed that matches none of the known cars, select
+          // "+ Add new car" instead of letting the browser default to the first
+          // option - that showed one car's model beside another car's plate.
+          const newSel=(!car && typedPlate)?' selected':'';
+          sel.innerHTML=wkCars.map((c,i)=>
+            `<option value="w${i}"${norm(c.plate)===chosen?' selected':''}>${esc([c.model].filter(Boolean).join(' '))} · ${esc(c.plate||'')}</option>`
+          ).join('')+`<option value="__new__"${newSel}>+ Add new car</option>`;
+        }
+      }
+    }catch(e){}
+    if(wk){ JC_EXISTING=true; jcMarkReturning(); fillFromWalkin_(wk); }
+    else { JC_EXISTING=false; jcMarkReturning(); $('custFound').innerHTML='<span style="color:var(--warn-text)">New customer</span>'; }
+  }
+}
+
+/* 0169618299 / 60169618299 / +60169618299 all reduce to the same core. */
+function phoneCore_(p){
+  return String(p||'').replace(/[^0-9]/g,'').replace(/^60/,'').replace(/^0/,'');
+}
+
+/* Fill the walk-in form from a gl_walkin record.
+   A walk-in row must never erase an app account already matched: that drops
+   the tier and the customer_id, and the member then cannot spend their credit
+   at POS. A customer exists in both places whenever a car has not been moved
+   onto their account yet, so keep the profile when it is the same person. */
+function fillFromWalkin_(wk){
+  const same = foundProfile && wk.phone &&
+               phoneCore_(foundProfile.phone) === phoneCore_(wk.phone);
+  if(!same) foundProfile=null;
+  $('custFound').innerHTML = foundProfile
+    ? `<span style="color:#16A34A">✓ ${esc(foundProfile.name||wk.name||'')}</span>${foundProfile.tier?' · '+esc(foundProfile.tier):''}`
+    : `<span style="color:#16A34A">✓ ${esc(wk.name||'')}</span> <span style="color:var(--text3)">(walk-in)</span>`;
+  if(wk.name && !$('f_name').value) $('f_name').value=wk.name;
+  if(wk.phone){ const ph=wk.phone.replace(/^\+/,''); if(!$('f_hp').value)$('f_hp').value=ph; $('f_hp2').value=ph; }
+  if(wk.plate && !$('f_plate').value) $('f_plate').value=wk.plate;
+  if(wk.model && !$('f_model').value) $('f_model').value=wk.model;
+  if(wk.car_type) jcSetType(wk.car_type);           // use stored type if present
+  else jcTypeFromModel(wk.model);                    // else infer from model name
+  // load packages for this car by plate (they live in gl_packages now)
+  loadCustPackages();
+}
+/* When the model is typed by hand (workshop / showroom / new car), infer the
+   car type from gl_car_models. Debounced; never overrides a type already set. */
+let _jcmt=null;
+function jcModelTyped(){
+  clearTimeout(_jcmt);
+  _jcmt=setTimeout(()=>{
+    if($('f_cartype') && $('f_cartype').value) return;   // respect a manual pick
+    jcTypeFromModel($('f_model').value);
+  }, 500);
+}
+/* infer car type by matching the model name against gl_car_models */
+async function jcTypeFromModel(model){
+  if(!model || $('f_cartype').value) return;
+  const m=String(model).trim();
+  if(!m) return;
+  const ml=m.toLowerCase();
+  // Server-side matching: gl_car_models can exceed the 1000-row fetch cap, so
+  // fetching everything could silently miss the model (e.g. "GLE CLASS").
+  // 1) exact name match
+  try{
+    const {data:ex}=await sb.from('gl_car_models').select('name,type')
+      .eq('active',true).ilike('name',m).not('type','is',null).limit(1);
+    if(ex&&ex.length&&ex[0].type){ jcSetType(ex[0].type); return; }
+  }catch(e){}
+  // 2) the typed text contains a DB model name — try progressively shorter
+  //    trailing phrases ("mercedes-benz gle class" -> "gle class" -> "class")
+  const words=m.split(/\s+/).filter(Boolean);
+  for(let start=0; start<words.length; start++){
+    const phrase=words.slice(start).join(' ');
+    if(phrase.length<3) continue;
+    try{
+      const {data}=await sb.from('gl_car_models').select('name,type')
+        .eq('active',true).ilike('name',phrase).not('type','is',null).limit(1);
+      if(data&&data.length&&data[0].type){ jcSetType(data[0].type); return; }
+    }catch(e){}
+  }
+  // 3) DB name contains the typed text (user typed just "civic")
+  try{
+    const {data}=await sb.from('gl_car_models').select('name,type')
+      .eq('active',true).ilike('name','%'+ml+'%').not('type','is',null).limit(1);
+    if(data&&data.length&&data[0].type){ jcSetType(data[0].type); return; }
+  }catch(e){}
+  // 4) spacing/punctuation-insensitive match.
+  //    Imported gl_walkin models are spaced inconsistently - "911 GT2RS" vs the
+  //    DB's "911 GT2 RS" - and passes 1-3 all match on literal text, so a single
+  //    missing space defeats them. Fetch only models sharing the first token
+  //    (bounded, avoids the 1000-row cap) and compare with all non-alphanumerics
+  //    stripped from both sides.
+  try{
+    const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const target=norm(m);
+    // prefix from the NORMALISED text, not the first word: "911GT2RS" typed with
+    // no spaces at all would otherwise produce the prefix "911GT2RS" and match
+    // nothing. Two chars keeps DB names that space early ("X5 M") reachable.
+    const pref=target.slice(0,2);
+    if(target.length>=3 && pref.length===2){
+      const {data}=await sb.from('gl_car_models').select('name,type')
+        .eq('active',true).not('type','is',null).ilike('name',pref+'%').limit(400);
+      if(data&&data.length){
+        let best=null;
+        data.forEach(row=>{
+          const n=norm(row.name);
+          if(n.length<3) return;
+          let score=0;
+          if(n===target) score=9999;                                   // exact once normalised
+          else if(target.startsWith(n)||n.startsWith(target)) score=Math.min(n.length,target.length);
+          if(score && (!best||score>best.score)) best={row,score};
+        });
+        if(best&&best.score>=3){ jcSetType(best.row.type); return; }
+      }
+    }
+  }catch(e){}
+}
+
+/* Look up customer by PLATE (when phone unknown). Debounced from plate field. */
+let _pt=null;
+function lookupByPlate(){ clearTimeout(_pt); _pt=setTimeout(_doPlateLookup,500); }
+async function _doPlateLookup(){
+  const plate=($('f_plate').value||'').trim().toUpperCase();
+  if(plate.length<3) return;
+  // if a customer was already found by PHONE, don't override
+  if(foundProfile && $('f_hp').value) return;
+  const {data}=await sb.from('gl_vehicles').select('id,make,model,plate,owner_id, gl_profiles(id,name,phone,email,tier)').ilike('plate',plate).limit(1).maybeSingle();
+  if(data && data.gl_profiles){
+    const prof=data.gl_profiles;
+    foundProfile=prof;
+    $('custFound').innerHTML=`<span style="color:#16A34A">✓ ${esc(prof.name||'')}</span>${prof.tier?' · '+esc(prof.tier):''} <span style="color:var(--text3)">(by plate)</span>`;
+    if(prof.name)$('f_name').value=prof.name;
+    if(prof.email)$('f_email').value=prof.email;
+    if(prof.phone){ const ph=prof.phone.replace(/^\+/,''); $('f_hp').value=ph; $('f_hp2').value=ph; }
+    const {data:cars}=await sb.from('gl_vehicles').select('id,make,model,plate').eq('owner_id',prof.id);
+    CUST_CARS=cars||[];
+    $('f_carsel').innerHTML=CUST_CARS.map(c=>`<option value="${c.id}"${c.plate===plate?' selected':''}>${esc([c.make,c.model].filter(Boolean).join(' '))} · ${esc(c.plate||'')}</option>`).join('')+'<option value="__new__">+ Add new car</option>';
+    if(data.model && !$('f_model').value) $('f_model').value=[data.make,data.model].filter(Boolean).join(' ');
+    jcTypeFromModel($('f_model').value);
+    await loadCustPackages();
+  }else{
+    // not in profiles — check gl_walkin by plate
+    const {data:wk}=await sb.from('gl_walkin').select('*').ilike('plate',plate).limit(1).maybeSingle();
+    if(wk){
+      // The car is only moved onto the app account when the customer finishes
+      // signing up, so a plate that is still only a walk-in row tells us
+      // nothing about membership. Check the phone before calling this a
+      // walk-in, or a paying member loses their tier and their credit.
+      const core=phoneCore_(wk.phone);
+      if(core.length>=7){
+        try{
+          const {data:profs}=await sb.from('gl_profiles')
+            .select('id,name,phone,email,tier').ilike('phone','%'+core).limit(5);
+          const hit=(profs||[]).find(p=>phoneCore_(p.phone)===core)||null;
+          if(hit) foundProfile=hit;      // fillFromWalkin_ keeps a matching one
+        }catch(e){}
+      }
+      fillFromWalkin_(wk);
+      // fillFromWalkin_ only fills blanks, which is right for a first lookup but
+      // wrong here: changing the plate means a different car, so the model and
+      // type must follow it instead of keeping the previous car's values.
+      if(wk.model) $('f_model').value=wk.model;
+      if(wk.car_type) jcSetType(wk.car_type);
+      else { $('f_cartype').value=''; jcTypeFromModel(wk.model); }
+      syncCarSelToPlate_(plate);
+    }
+  }
+  // packages are keyed by plate now — load them regardless of member/walk-in
+  await loadCustPackages();
+}
+/* Keep the car dropdown in step with the plate field. Without this the selector
+   kept displaying a different car (its first option) beside the typed plate. */
+function syncCarSelToPlate_(plate){
+  const sel=$('f_carsel'); if(!sel) return;
+  const norm=x=>String(x||'').toUpperCase().replace(/\s+/g,'');
+  const P=norm(plate);
+  let matched=false;
+  Array.from(sel.options).forEach(o=>{
+    const val=o.value;
+    let cp='';
+    if(/^w\d+$/.test(val)){ const c=WALKIN_CARS[parseInt(val.slice(1),10)]; cp=c?norm(c.plate):''; }
+    else if(val!=='__new__'){ const c=(CUST_CARS||[]).find(x=>String(x.id)===val); cp=c?norm(c.plate):''; }
+    if(cp && cp===P){ o.selected=true; matched=true; } else { o.selected=false; }
+  });
+  if(!matched){
+    const na=Array.from(sel.options).find(o=>o.value==='__new__');
+    if(na) na.selected=true;
+  }
+}
+function onCarSel(){
+  const v=$('f_carsel').value;
+  if(v==='__new__'){ $('f_model').value=''; $('f_plate').value=''; $('f_cartype').value=''; return; }
+  // walk-in cars use synthetic ids w0, w1, … (they have no gl_vehicles row)
+  if(/^w\d+$/.test(v)){
+    const c=WALKIN_CARS[parseInt(v.slice(1),10)];
+    if(c){
+      $('f_model').value=c.model||'';
+      $('f_plate').value=c.plate||'';
+      if(c.car_type) jcSetType(c.car_type); else { $('f_cartype').value=''; jcTypeFromModel(c.model); }
+      loadCustPackages();
+    }
+    return;
+  }
+  const c=CUST_CARS.find(x=>x.id===v);
+  if(c){ $('f_model').value=[c.make,c.model].filter(Boolean).join(' '); $('f_plate').value=c.plate||''; loadCustPackages(); }
+}
+/* mirrors gl_is_coating() in the DB - coating packages are per-CAR, everything
+   else (Bathe Essence and friends) is a per-CUSTOMER pool */
+function isCoatingPkg_(name){ return /(coat|maintenance|mohs|cancoat|infinite|matte|ppf)/i.test(name||''); }
+
+async function loadCustPackages(){
+  const plate=($('f_plate').value||'').trim().toUpperCase().replace(/\s+/g,'');
+  const owner=foundProfile?foundProfile.id:null;
+  const digits=($('f_hp').value||'').replace(/[^0-9]/g,'');
+  const core=digits.replace(/^60/,'').replace(/^0/,'');
+  if(!plate && !owner && !core){ $('pkgChips').innerHTML=''; CAR_PACKAGES=[]; return; }
+  const norm=x=>String(x||'').toUpperCase().replace(/\s+/g,'');
+
+  // SHOP RULE: a wash package belongs to the CUSTOMER (matched on phone_key)
+  // and works on any of their cars; coating maintenance stays with its plate.
+  // Packages are never summed - each stays its own row with its own balance,
+  // so the number shown is always one real row that can be deducted from.
+  let rows=[];
+  try{
+    if(plate){
+      const {data}=await sb.from('gl_packages').select('*').eq('status','active')
+        .ilike('vehicle_label',plate);
+      rows=rows.concat(data||[]);
+    }
+    if(core.length>=8){
+      const {data}=await sb.from('gl_packages').select('*').eq('status','active')
+        .eq('phone_key',core);
+      rows=rows.concat(data||[]);
+    }
+    if(owner){
+      const {data}=await sb.from('gl_packages').select('*').eq('status','active').eq('owner_id',owner);
+      rows=rows.concat(data||[]);
+    }
+  }catch(e){}
+
+  const byId={}; rows.forEach(r=>{ byId[r.id]=r; });
+  const pk=Object.values(byId)
+    .map(p=>({...p,remaining:(p.total_uses||0)-(p.used_uses||0)}))
+    .filter(p=>p.remaining>0)
+    // coating from another car is not usable here; wash packages are
+    .filter(p=>!isCoatingPkg_(p.service_name) || !plate || norm(p.vehicle_label)===plate)
+    .sort((a,b)=>(norm(b.vehicle_label)===plate)-(norm(a.vehicle_label)===plate));
+
+  CAR_PACKAGES=pk;
+  if(!CAR_PACKAGES.length){ $('pkgChips').innerHTML=''; return; }
+  $('pkgChips').innerHTML=CAR_PACKAGES.map(p=>{
+    // name the car when the package lives on a different one, so staff can see
+    // it is the customer's shared wash rather than this car's own balance
+    const other=(plate && norm(p.vehicle_label)!==plate)
+      ? ` <span style="opacity:.7">(${esc(p.vehicle_label||'')})</span>` : '';
+    return `<div class="chip" data-pkg="${p.id}" onclick="usePkg('${p.id}')">${p.pkg_type==='bundle'?'🎁':'🎟️'} ${esc(p.service_name)} · ${p.remaining} left${other}</div>`;
+  }).join('');
+  // Build 52: name the bundle on its lines (read only; if the server side is not ready the chips simply stay as they are)
+  if(CAR_PACKAGES.some(p=>p.pkg_type==='bundle')) bundleChipNames_(digits,plate,owner);
+}
+async function bundleChipNames_(phone,plate,owner){
+  try{
+    const {data,error}=await sb.rpc('gl_customer_bundles',{p_phone:phone||'',p_plate:plate||'',p_customer:owner||null});
+    if(error||!Array.isArray(data)) return;
+    data.forEach(r=>{
+      if(!r.bundle_name) return;
+      const el=document.querySelector('#pkgChips [data-pkg="'+r.id+'"]');
+      if(el && !el.dataset.named){ el.dataset.named='1'; el.title='Bundle: '+r.bundle_name+(r.invoice_no?' ('+r.invoice_no+')':''); el.insertAdjacentText('beforeend',' · '+r.bundle_name); }
+    });
+  }catch(e){ /* not ready: leave the chips alone */ }
+}
+
+/* ---------- PHOTOS (ImgBB -> Supabase urls) ---------- */
+function renderPhotos(){
+  $('photoGrid').innerHTML=PHOTOS.map((u,i)=>`<div style="position:relative"><img src="${u}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px"><button onclick="PHOTOS.splice(${i},1);renderPhotos()" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer">&times;</button></div>`).join('');
+}
+async function uploadPhotos(files){
+  if(!CFG.imgbb_key){ toast('Set ImgBB key in Settings first'); return; }
+  if(PHOTOS.length+files.length>20){ toast('Max 20 photos'); return; }
+  $('photoStatus').textContent='Uploading…';
+  for(const f of files){
+    try{
+      const b64=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result.split(',')[1]);rd.readAsDataURL(f);});
+      const fd=new FormData(); fd.append('image',b64);
+      const res=await fetch('https://api.imgbb.com/1/upload?key='+CFG.imgbb_key,{method:'POST',body:fd});
+      const j=await res.json();
+      if(j&&j.data&&j.data.url){ PHOTOS.push(j.data.url); renderPhotos(); }
+    }catch(e){ console.error(e); }
+  }
+  $('photoStatus').textContent=PHOTOS.length+' photo(s)';
+}
+
+/* ---------- SETTINGS ---------- */
+function renderSettings(){
+  const chip=(arr,key)=>(arr||[]).map((n,i)=>`<span class="pill" style="background:var(--bg3);color:var(--text);margin:0 6px 6px 0">${esc(n)} <span style="cursor:pointer;color:var(--danger-text)" onclick="delSetting('${key}',${i})">&times;</span></span>`).join('')||'<span style="font-size:12px;color:var(--text3)">none yet</span>';
+  if($('set-staff')) $('set-staff').innerHTML=chip(CFG.staff_list,'staff_list');
+  if($('set-technicians')) $('set-technicians').innerHTML=chip(CFG.technicians,'technicians');
+  if($('set-workshops')) $('set-workshops').innerHTML=chip(CFG.workshops,'workshops');
+  if($('set-showrooms')) $('set-showrooms').innerHTML=chip(CFG.showrooms,'showrooms');
+  if($('set-bosses')) $('set-bosses').innerHTML=chip(CFG.bosses,'bosses');
+  if($('set-imgbb')) $('set-imgbb').value=CFG.imgbb_key||'';
+}
+async function addSetting(key,inputId){
+  const val=$(inputId).value.trim(); if(!val)return;
+  CFG[key]=CFG[key]||[]; CFG[key].push(val); $(inputId).value='';
+  const {error}=await sb.from('gl_board_config').upsert({id:1,[key]:CFG[key]});
+  if(error){ toast('Save failed: '+error.message); console.error(error); }
+  else toast('Added');
+  renderSettings();
+}
+async function delSetting(key,i){
+  CFG[key].splice(i,1);
+  const {error}=await sb.from('gl_board_config').upsert({id:1,[key]:CFG[key]});
+  if(error){ toast('Delete failed: '+error.message); }
+  renderSettings();
+}
+async function saveImgbb(){
+  CFG.imgbb_key=$('set-imgbb').value.trim();
+  const {error}=await sb.from('gl_board_config').upsert({id:1,imgbb_key:CFG.imgbb_key});
+  if(error){ toast('Save failed: '+error.message); } else toast('ImgBB key saved');
+}
+
+/* ---------- SAVE ---------- */
+function collectJob(){
+  const total=svcTotal();
+  return {
+    id: EDITING&&EDITING.id ? EDITING.id : uid(),
+    name:$('f_name').value.trim() || ($('f_boss')?$('f_boss').value:''),
+    hp:$('f_hp2').value.trim()||$('f_hp').value.trim(),
+    email:$('f_email').value.trim(), plate:$('f_plate').value.trim().toUpperCase(), model:$('f_model').value.trim(),
+    car_type:($('f_cartype')?$('f_cartype').value:'')||null,
+    customer_id:foundProfile?foundProfile.id:null,
+    vehicle_id:(function(){
+      const v=$('f_carsel')?$('f_carsel').value:'';
+      // vehicle_id is a uuid column. Synthetic ids are used for cars with no
+      // gl_vehicles row - walk-ins as w0/w1, boss cars as "b_PLATE|MODEL" -
+      // so accept only a real uuid rather than blacklisting each prefix.
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v : null;
+    })(),
+    booking_id:EDITING&&EDITING.booking_id?EDITING.booking_id:null,
+    cust_type:CUR_TYPE, tier:foundProfile?foundProfile.tier:null, is_new:!foundProfile,
+    lead_source: ($('f_leadsrc')?$('f_leadsrc').value:'')||null,
+    lead_campaign: (function(){ // "N/A", "NA", "-", "none" all mean no code
+      const c=(($('f_leadsrc')&&$('f_leadsrc').value==='ads'&&$('f_campaign'))?$('f_campaign').value.trim().toUpperCase().slice(0,40):'');
+      return /^(N\/?A|NONE|NIL|-+)$/.test(c)?null:(c||null); })(),
+    is_returning: JC_EXISTING,
+    referral_by_name: (($('f_leadsrc')&&$('f_leadsrc').value==='referral') && JC_REFERRER)?JC_REFERRER.name:null,
+    referral_by_ref:  (($('f_leadsrc')&&$('f_leadsrc').value==='referral') && JC_REFERRER)?JC_REFERRER.ref:null,
+    services:SVCS.filter(s=>s.desc), defects:DEFS.filter(d=>d.note),
+    intro:CUR_TYPE==='walkin'?'walk-in':'', staff:SEL_TECHS.join(', '), techs:SEL_TECHS,
+    attendee:($('f_attendee')?$('f_attendee').value:'')||'',
+    slot_time:($('f_slot')?$('f_slot').value:''),
+    ready_at:EDITING&&EDITING.ready_at?EDITING.ready_at:null,
+    collected:EDITING&&EDITING.collected?EDITING.collected:false,
+    workshop_name:(CUR_TYPE==='workshop'||CUR_TYPE==='showroom')?$('f_org').value:(CUR_TYPE==='boss'?($('f_boss')?$('f_boss').value:''):''),
+    sent_by:(CUR_TYPE==='workshop'||CUR_TYPE==='showroom')?$('f_sentby').value:'',
+    stage:EDITING&&EDITING.stage?EDITING.stage:'upcoming',
+    appt:EDITING&&EDITING.appt?EDITING.appt:null,
+    started_at:EDITING&&EDITING.started_at?EDITING.started_at:null,
+    created_at:EDITING&&EDITING.created_at?EDITING.created_at:Date.now(),
+    total:CUR_TYPE==='boss'?0:total, deposit:$('f_deposit').value==='yes',
+    dep_amt:parseFloat($('f_depamt').value)||null, dep_date:$('f_depdate')?$('f_depdate').value:null,
+    photos:PHOTOS,
+    status:EDITING&&EDITING.status?EDITING.status:'open'
+  };
+}
+async function saveJob(silent){
+  const j=collectJob();
+  if(!j.plate){ toast('Plate required'); return null; }
+  // marketing: every NEW walk-in/appointment job from a NEW customer must say where they came from
+  // (returning customers are counted by the Returning flag; workshop/showroom/boss by their tab; old jobs are never blocked)
+  if(!(EDITING&&EDITING.id) && (CUR_TYPE==='walkin'||CUR_TYPE==='appointment') && !JC_EXISTING && !j.lead_source){
+    const ls=$('f_leadsrc'); if(ls){ ls.style.borderColor='#dc2626'; ls.scrollIntoView({behavior:'smooth',block:'center'}); ls.focus(); }
+    toast('Pick "Cust from where" first — new customer'); return null;
+  }
+  const {error}=await sb.from('gl_jobs').upsert(j);
+  if(error){ toast('Save failed: '+error.message); return null; }
+  // register the car so the plate scanner + lookups can find it later
+  try{ await registerCar_(j); }catch(e){ console.warn('registerCar skipped:',e); }
+  // customer came back: clear any stale absent/no-show flag on this plate so
+  // they drop off the Absent tab (they're clearly not absent if we're working
+  // on their car). Only touches no_show flags — nothing else.
+  try{
+    if(j.plate){
+      await sb.from('gl_jobs')
+        .update({no_show:false, no_show_at:null, no_show_reminded_at:null})
+        .ilike('plate', j.plate).eq('no_show', true);
+    }
+  }catch(e){ console.warn('clear absent skipped:',e); }
+  if(!silent){ toast('Job saved ✓'); showView('list'); }
+  loadJobs();
+  return j;
+}
+
+/* Make a job's car findable by the plate scanner. Walk-in/appointment cars
+   go to gl_walkin (upsert by plate); app-member cars go to gl_vehicles
+   (insert if that plate isn't already on the member).
+
+   Workshop cars (Lemans etc.) are registered too. They are customer cars the
+   workshop sends in, not the workshop's own fleet, so reception needs to find
+   them by plate. The Workshop tab never asks for a customer name or phone, so
+   they go in under the workshop's name with no phone - which also means they
+   can never wrongly merge onto an app signup by phone.
+
+   Showroom and boss cars really are company cars and are still skipped.
+   Add-only: an existing row is never overwritten, only its blank fields
+   filled, so a car that is already a retail customer of ours keeps its own
+   name and phone after a workshop visit.                                */
+async function registerCar_(j){
+  const plate=(j.plate||'').trim().toUpperCase().replace(/\s+/g,'');
+  if(!plate) return;
+  const type=String(j.cust_type||'').toLowerCase();
+  if(type==='showroom'||type==='boss') return; // company cars
+  // app member -> gl_vehicles
+  if(j.customer_id){
+    const {data:ex}=await sb.from('gl_vehicles').select('id').eq('owner_id',j.customer_id).ilike('plate',plate).limit(1).maybeSingle();
+    if(!ex){
+      let make='', mdl=(j.model||'').trim();
+      const parts=mdl.split(' ');
+      if(parts.length>1){ make=parts[0]; mdl=parts.slice(1).join(' '); }
+      await sb.from('gl_vehicles').insert({owner_id:j.customer_id, make, model:mdl, plate, car_type:j.car_type||null});
+    }
+    return;
+  }
+  // walk-in -> gl_walkin (upsert by plate; keep existing package fields intact)
+  const isWorkshop = (type==='workshop');
+  // On the Workshop tab the name field is hidden, and collectJob() falls back
+  // to the boss dropdown, which can still be holding a stale value - so the
+  // workshop's own name is used here rather than j.name.
+  const row = isWorkshop
+    ? { plate, model:j.model||'', name:(j.workshop_name||'Workshop').trim() }
+    : { name:j.name||'', phone:(j.hp||'').toString().replace(/^\+/,''), plate, model:j.model||'' };
+  if(j.car_type) row.car_type=j.car_type;
+  const {data:ex}=await sb.from('gl_walkin')
+    .select('id,name,model,car_type').ilike('plate',plate).limit(1).maybeSingle();
+  if(ex){
+    if(isWorkshop){
+      // gap-fill only: never overwrite a real customer's details
+      const patch={};
+      if(!String(ex.name||'').trim()     && row.name)     patch.name=row.name;
+      if(!String(ex.model||'').trim()    && row.model)    patch.model=row.model;
+      if(!String(ex.car_type||'').trim() && row.car_type) patch.car_type=row.car_type;
+      if(Object.keys(patch).length) await sb.from('gl_walkin').update(patch).eq('id',ex.id);
+    } else {
+      await sb.from('gl_walkin').update(row).eq('id',ex.id);
+    }
+  }
+  else { await sb.from('gl_walkin').insert(row); }
+}
+async function saveAndPrint(){ const j=await saveJob(true); if(j){ toast('Saved ✓'); printSlip(j); showView('list'); } }
+
+
+/* Open the vehicle inspection app for this job. The inspection app pre-fills
+   plate / model / customer / type / services from the job and saves job_id back.
+   Additive only - nothing else in this file depends on it. */
+function openInspect(id){
+  window.open('gl-inspect.html?job='+encodeURIComponent(id),'_blank');
+}
+
+/* ---------- DETAIL ---------- */
+function openJob(id){
+  const j=JOBS.find(x=>x.id===id); if(!j)return;
+  const tot=(parseFloat(j.total)||0).toFixed(2);
+  $('view-detail').innerHTML=`
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <span class="plate-badge" style="font-size:16px">${esc(j.plate||'')}</span>
+        <div style="flex:1"><div style="font-weight:800">${esc(jobLabel(j))}</div><div style="font-size:12px;color:var(--text2)">${esc(j.model||'')}${j.workshop_name&&j.cust_type!=='boss'?' · '+esc(j.workshop_name):''}${j.sent_by?' · sent by '+esc(j.sent_by):''}</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--text3)">${(j.services||[]).map(s=>esc(s.desc)).join(', ')||'No services'}</div>
+      <div style="margin-top:8px;font-weight:800">Total: RM ${tot}</div>
+    </div>
+    <div class="card">
+      <div class="card-t"><i class="ti ti-progress"></i> Status — tap to change</div>
+      <div class="stage-btns">${STAGES.map(s=>`<button class="stage-btn ${j.stage===s.key?'a':''}" style="${j.stage===s.key?'background:'+s.color:''}" onclick="setStage('${j.id}','${s.key}')">${s.short}</button>`).join('')}</div>
+      ${j.ready_at?`<div style="margin-top:10px;font-size:12px;color:#16A34A;font-weight:700"><i class="ti ti-circle-check"></i> Completed at ${new Date(j.ready_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>`:''}
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="btn btn-dark" style="flex:1" onclick="printSlip(JOBS.find(x=>x.id==='${j.id}'))"><i class="ti ti-printer"></i> Print</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="editJob('${j.id}')"><i class="ti ti-edit"></i> Edit</button>
+    </div>
+    <button class="btn btn-block" style="margin-bottom:10px;background:#F5C518;color:#000;font-weight:800" onclick="openInspect('${j.id}')">
+      <i class="ti ti-camera-plus"></i> Vehicle Inspection
+    </button>
+    <div id="qcList" style="margin-bottom:10px"></div>
+    <div id="inspList" style="margin-bottom:10px"></div>
+    <button class="btn btn-block" style="margin-bottom:8px;${j.no_show?'background:#C0392B;color:#fff':'background:transparent;border:1px solid #C0392B;color:#C0392B'}" onclick="toggleNoShow('${j.id}')">
+      <i class="ti ti-user-x"></i> ${j.no_show?'Absent / No-show ✓ (tap to undo)':'Mark Absent / No-show'}
+    </button>
+    <button class="btn btn-ghost btn-block" style="color:var(--danger-text);margin-bottom:14px" onclick="delJob('${j.id}')">Delete job</button>
+    <button class="btn btn-ghost btn-block" onclick="showView('list')" style="margin-bottom:30px">← Back</button>`;
+  showView('detail');
+  loadInspections(j.id);
+  loadQC(j.id);
+}
+
+/* QC results for this job. Read-only, additive. */
+async function loadQC(jobId){
+  const box=document.getElementById('qcList');
+  if(!box)return;
+  const r=await sb.from('gl_qc')
+    .select('id,stage,result,fail_count,items,created_at,checked_by,rework_notes')
+    .eq('job_id',jobId).order('created_at',{ascending:false});
+  if(r.error||!r.data||!r.data.length)return;
+  box.innerHTML=r.data.map(function(q){
+    const bad=q.result==='rework';
+    const col=bad?'#C0392B':'#16A34A';
+    const d=new Date(q.created_at).toLocaleString('en-MY',
+      {timeZone:'Asia/Kuala_Lumpur',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    const fails=(q.items||[]).filter(function(x){return x.result==='fail'});
+    const who=fails.map(function(f){return f.staff}).filter(function(v,i,a){return v&&a.indexOf(v)===i});
+    return '<div style="border:1px solid '+col+'55;background:'+col+'14;border-radius:10px;'+
+      'padding:10px 12px;margin-bottom:6px">'+
+      '<div style="display:flex;align-items:center;gap:8px">'+
+        '<i class="ti '+(bad?'ti-alert-triangle':'ti-circle-check')+'" style="color:'+col+';font-size:19px"></i>'+
+        '<div style="flex:1"><div style="font-weight:800;font-size:13px;color:'+col+'">'+
+          (bad?('REWORK - '+q.fail_count+' defect'+(q.fail_count===1?'':'s')):'QC PASS')+
+          ' <span style="color:var(--text2);font-weight:400">&middot; '+String(q.stage).toUpperCase()+' check</span></div>'+
+        '<div style="font-size:11px;color:var(--text2)">'+d+
+          ((q.checked_by)?(' &middot; '+String(q.checked_by).split('@')[0]):'')+
+          (who.length?(' &middot; '+who.join(', ')):'')+'</div></div>'+
+      '</div>'+
+      (fails.length?('<div style="font-size:11px;color:var(--text2);margin-top:6px;padding-left:27px">'+
+        fails.map(function(f){return '&bull; '+f.check+(f.staff?(' ('+f.staff+')'):'')}).join('<br>')+
+      '</div>'):'')+
+      (q.rework_notes?('<div style="font-size:11px;color:var(--text2);margin-top:4px;padding-left:27px">'+q.rework_notes+'</div>'):'')+
+    '</div>';
+  }).join('');
+}
+
+/* Show any inspections already done for this job. Read-only, additive. */
+async function loadInspections(jobId){
+  const box=document.getElementById('inspList');
+  if(!box)return;
+  const r=await sb.from('gl_inspections')
+    .select('share_token,created_at,photo_count,marks,staff_email')
+    .eq('job_id',jobId).order('created_at',{ascending:false});
+  if(r.error||!r.data||!r.data.length)return;
+  box.innerHTML=r.data.map(function(x){
+    const d=new Date(x.created_at).toLocaleString('en-MY',
+      {timeZone:'Asia/Kuala_Lumpur',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    const nm=Array.isArray(x.marks)?x.marks.length:0;
+    return '<a href="gl-inspect-view.html?t='+x.share_token+'" target="_blank" '+
+      'style="display:flex;align-items:center;gap:10px;text-decoration:none;'+
+      'border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:6px;color:var(--text)">'+
+      '<i class="ti ti-photo-check" style="color:#16A34A;font-size:20px"></i>'+
+      '<div style="flex:1"><div style="font-weight:700;font-size:13px">Inspection &middot; '+d+'</div>'+
+      '<div style="font-size:11px;color:var(--text2)">'+(x.photo_count||0)+' photos &middot; '+nm+' damage marks'+
+      (x.staff_email?(' &middot; '+x.staff_email.split('@')[0]):'')+'</div></div>'+
+      '<i class="ti ti-chevron-right" style="color:var(--text3)"></i></a>';
+  }).join('');
+}
+async function setStage(id,key){
+  const patch={stage:key};
+  const j=JOBS.find(x=>x.id===id);
+  if(key!=='upcoming' && j && !j.started_at) patch.started_at=Date.now(); // start elapsed
+  // work is being done on this car -> it's not a no-show. Clear the flag so it
+  // drops off the Absent tab.
+  if(key!=='upcoming' && j && j.no_show){ patch.no_show=false; patch.no_show_at=null; patch.no_show_reminded_at=null; }
+  if(key==='done' && j && !j.ready_at) patch.ready_at=Date.now();          // record completed time
+  if(key!=='done') patch.ready_at=null;                                    // moved back from ready
+  // deduct package balance once, when job first reaches Ready
+  if(key==='done' && j && !j.pkg_deducted){
+    const did=await deductPackages_(j);
+    if(did) patch.pkg_deducted=true;
+  }
+  // write one Service History row per service, once, when job first completes
+  if(key==='done' && j && !j.history_written){
+    const wrote=await writeServiceHistory_(j);
+    if(wrote) patch.history_written=true;
+  }
+  await sb.from('gl_jobs').update(patch).eq('id',id);
+  toast('Status: '+stageOf(key).label);
+  await loadJobs(); openJob(id);
+}
+
+/* Deduct package balance for this job when it completes.
+   - If a service line has an explicit pkg_id, deduct that row directly.
+   - Otherwise use the gl_deduct_package RPC, which applies the scope rule:
+       coating -> this car; Bathe Essence/others -> the customer's shared
+       pool (any of their cars, matched by phone). Works for walk-ins too
+       (no account needed) since it matches by phone/plate, not owner_id.  */
+async function deductPackages_(j){
+  const svcs=Array.isArray(j.services)?j.services:[];
+  if(!svcs.length) return false;
+  const phone=(j.hp||'').toString();
+  const plate=(j.plate||'').toString();
+  let any=false;
+  for(const s of svcs){
+    const desc=(s.desc||'').trim();
+    if(!desc) continue;
+    // explicit package row chosen on the line -> deduct it directly
+    if(s.pkg_id){
+      const {data:pk}=await sb.from('gl_packages').select('id,total_uses,used_uses,service_name,pkg_type').eq('id',s.pkg_id).maybeSingle();
+      if(pk && pk.pkg_type==='bundle'){
+        // Build 52: a bundle line is spent only on ITS OWN service (the server checks the name), atomically
+        try{
+          const {data:bd,error:bErr}=await sb.rpc('gl_deduct_bundle_line',{p_package_id:pk.id,p_service:desc,p_phone:phone,p_plate:plate,p_customer:j.customer_id||null});
+          const r=Array.isArray(bd)?bd[0]:bd;
+          if(!bErr && r && r.ok===true){ any=true; toast(pk.service_name+' deducted · '+r.left+' left'); }
+          else toast('⚠️ '+pk.service_name+' not deducted ('+(bErr?bErr.message:((r&&r.reason)||'unknown'))+')');
+        }catch(e){ toast('⚠️ '+pk.service_name+' not deducted'); }
+        continue;
+      }
+      if(pk){
+        const used=(pk.used_uses||0)+1;
+        if(used>(pk.total_uses||0)){ toast('⚠️ '+pk.service_name+' no balance left'); }
+        else{
+          const {error}=await sb.from('gl_packages').update({used_uses:used}).eq('id',pk.id);
+          if(!error){ any=true; toast(pk.service_name+' deducted · '+((pk.total_uses||0)-used)+' left'); }
+        }
+      }
+      continue;
+    }
+    // only try to deduct for package-ish services
+    if(!/coat|maintenance|mohs|cancoat|infinite|matte|ppf|bathe\s*essence|package/i.test(desc)) continue;
+    // clean the count prefix / "(package use)" so the RPC's coating test + name are clean
+    const clean=desc.replace(/^\s*\d+\s*x?\s*(times?\s*)?/i,'').replace(/\(package use\)/ig,'').trim();
+    try{
+      const {data:left,error}=await sb.rpc('gl_deduct_package',{p_phone:phone,p_plate:plate,p_service:clean});
+      if(error){ continue; }
+      if(typeof left==='number' && left>=0){
+        any=true; toast(clean+' deducted · '+left+' left');
+      }
+    }catch(e){ /* RPC missing -> skip silently, no double-deduct */ }
+  }
+  return any;
+}
+/* Write one gl_service_records row per service on this job, so the visit
+   shows in Service History (plate scanner / app). Keyed by vehicle_label
+   (plate) plus owner_id when the car belongs to an app member. Matches the
+   plate scanner's insert format. Idempotency is handled by the caller via
+   the job's history_written flag (only runs on first completion).          */
+async function writeServiceHistory_(j){
+  const svcs=Array.isArray(j.services)?j.services:[];
+  const plate=(j.plate||'').trim();
+  if(!svcs.length || !plate) return false;
+  const today=new Date().toISOString().slice(0,10);
+  const recs=svcs
+    .map(s=>String(s.desc||'').trim())
+    .filter(Boolean)
+    .map(desc=>({
+      owner_id: j.customer_id||null,
+      vehicle_label: plate,
+      service_name: desc,
+      service_date: today,
+      remark: (j.cust_type==='walkin'?'Walk-in':'Job')+(j.attendee?(' · '+j.attendee):''),
+      staff: 'jobcard'
+    }));
+  if(!recs.length) return false;
+  const {error}=await sb.from('gl_service_records').insert(recs);
+  if(error){ toast('History save failed: '+error.message); return false; }
+  return true;
+}
+
+function editJob(id){
+  const j=JOBS.find(x=>x.id===id); if(!j)return;
+  newJob(); EDITING=j; CUR_TYPE=j.cust_type||'walkin';
+  $('f_name').value=j.name||''; $('f_model').value=j.model||''; $('f_plate').value=j.plate||'';
+  $('f_hp').value=j.hp||''; $('f_hp2').value=j.hp||''; $('f_email').value=j.email||'';
+  populateStaffDropdown(); SEL_TECHS=Array.isArray(j.techs)?j.techs.slice():(j.staff?j.staff.split(',').map(s=>s.trim()).filter(Boolean):[]); renderTechChips();
+  if($('f_attendee')) $('f_attendee').value=j.attendee||'';
+  // restore marketing source + referral + returning
+  if($('f_leadsrc')){ $('f_leadsrc').value=j.lead_source||''; if($('f_campaign'))$('f_campaign').value=j.lead_campaign||''; onJcLeadSource(); }
+  JC_EXISTING = j.is_returning===true;
+  if($('jcRetBadge')) $('jcRetBadge').textContent = JC_EXISTING ? '· ✓ Returning' : '';
+  if(j.referral_by_name){ JC_REFERRER={name:j.referral_by_name, ref:j.referral_by_ref||''};
+    if($('f_refphone')) $('f_refphone').value=j.referral_by_ref||'';
+    if($('f_reffound')){ $('f_reffound').style.color='#16A34A'; $('f_reffound').textContent='✓ '+j.referral_by_name; } }
+  // restore time slot
+  if($('f_slot')){
+    const st=j.slot_time||'';
+    const opts=[...$('f_slot').options].map(o=>o.value);
+    if(st && opts.includes(st)){ $('f_slot').value=st; }
+    else if(st){
+      // legacy job saved with a custom time not in the list — add it as a
+      // temporary option so it still shows and isn't lost on re-save
+      const o=document.createElement('option'); o.value=st; o.textContent=st+' (custom)';
+      $('f_slot').appendChild(o); $('f_slot').value=st;
+    }
+    else { $('f_slot').value=''; }
+  }
+  if(j.deposit){ $('f_deposit').value='yes'; toggleDep(); $('f_depamt').value=j.dep_amt||''; if($('f_depdate'))$('f_depdate').value=j.dep_date||''; }
+  SVCS=(j.services&&j.services.length)?JSON.parse(JSON.stringify(j.services)):[{staff:'',desc:'',price:''}];
+  DEFS=j.defects?JSON.parse(JSON.stringify(j.defects)):[];
+  PHOTOS=j.photos?JSON.parse(JSON.stringify(j.photos)):[];
+  setType(CUR_TYPE);
+  if((CUR_TYPE==='workshop'||CUR_TYPE==='showroom')){ if($('f_org'))$('f_org').value=j.workshop_name||''; if($('f_sentby'))$('f_sentby').value=j.sent_by||''; }
+  if(CUR_TYPE==='boss'&&$('f_boss'))$('f_boss').value=j.workshop_name||j.name||'';
+  renderSvcs(); renderDefs(); renderPhotos(); showView('new');
+  // restore the car type (saved on the job, else infer from the model text)
+  if($('f_cartype')){
+    if(j.car_type) jcSetType(j.car_type);
+    else jcTypeFromModel(j.model||'');
+  }
+  // build the car selector so the customer's other cars can be picked while editing
+  jcLoadCarsForEdit_(j).catch(e=>console.warn('cars:',e));
+}
+
+/* Editing an existing job: load this customer's other cars into the selector so
+   a wrong car/model can be corrected. Works for app profiles and walk-ins. */
+async function jcLoadCarsForEdit_(j){
+  const sel=$('f_carsel'); if(!sel) return;
+  const digits=String(j.hp||'').replace(/[^0-9]/g,'');
+  if(digits.length<7) return;
+  const norm=p=>String(p||'').toUpperCase().replace(/\s+/g,'');
+  const curPlate=norm(j.plate);
+  // app profile cars first
+  const core=digits.replace(/^60/,'').replace(/^0/,'');
+  const {data:profs}=await sb.from('gl_profiles')
+    .select('id,phone, gl_vehicles(id,make,model,plate)').ilike('phone','%'+core);
+  const prof=(profs||[]).find(p=>String(p.phone||'').replace(/[^0-9]/g,'').replace(/^60/,'').replace(/^0/,'')===core)||null;
+  if(prof && (prof.gl_vehicles||[]).length){
+    CUST_CARS=prof.gl_vehicles;
+    sel.innerHTML=CUST_CARS.map(c=>
+      `<option value="${c.id}"${norm(c.plate)===curPlate?' selected':''}>${esc([c.make,c.model].filter(Boolean).join(' '))} · ${esc(c.plate||'')}</option>`
+    ).join('')+'<option value="__new__">+ Add new car</option>';
+    return;
+  }
+  // walk-in cars (no gl_vehicles rows) — synthetic ids w0, w1, …
+  try{
+    const {data:cars}=await sb.rpc('gl_lookup_cars',{p_phone:digits});
+    let allCars=(cars||[]).slice();
+    // the RPC can miss "+60…" rows, so also read gl_walkin directly
+    const {data:wkRows}=await sb.from('gl_walkin')
+      .select('plate,model,car_type,phone').ilike('phone','%'+core).limit(50);
+    (wkRows||[]).forEach(r=>{
+      const rc=String(r.phone||'').replace(/[^0-9]/g,'').replace(/^60/,'').replace(/^0/,'');
+      if(rc!==core) return;
+      if(!allCars.some(x=>norm(x.plate)===norm(r.plate))) allCars.push(r);
+    });
+    const wkCars=allCars.filter(x=>x.plate||x.model);
+    if(wkCars.length){
+      WALKIN_CARS=wkCars;
+      sel.innerHTML=wkCars.map((c,i)=>
+        `<option value="w${i}"${norm(c.plate)===curPlate?' selected':''}>${esc(c.model||'')} · ${esc(c.plate||'')}</option>`
+      ).join('')+'<option value="__new__">+ Add new car</option>';
+    }
+  }catch(e){}
+}
+function isoDate(s){ // convert "30/6/2026" -> "2026-06-30"
+  if(!s)return''; const m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(!m)return'';
+  let[_,d,mo,y]=m; if(y.length===2)y='20'+y; return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+async function markPaid(id){ await sb.from('gl_jobs').update({status:'paid',collected:true}).eq('id',id); toast('Paid & collected'); loadJobs(); showView('list'); }
+async function markCollected(id){ await sb.from('gl_jobs').update({status:'paid',collected:true}).eq('id',id); toast('Collected — removed from board'); loadJobs(); showView('list'); }
+
+/* Mark / unmark a job as Absent / No-show. Additive flag — does NOT change the
+   job's status, so board/POS/payment flow is untouched. Records a timestamp so
+   the Absent tab can find recent no-shows. */
+async function toggleNoShow(id){
+  const j=JOBS.find(x=>x.id===id); if(!j) return;
+  const turningOn=!j.no_show;
+  const patch=turningOn
+    ? {no_show:true, no_show_at:new Date().toISOString()}
+    : {no_show:false, no_show_at:null, no_show_reminded_at:null};
+  const {error}=await sb.from('gl_jobs').update(patch).eq('id',id);
+  if(error){ toast('Failed: '+error.message); return; }
+  toast(turningOn?'Marked absent / no-show':'Absent flag removed');
+  await loadJobs(); openJob(id);
+}
+
+/* Absent tab: list jobs marked no_show in the last 7 days, each with a
+   WhatsApp reschedule reminder. Tagging no_show_reminded_at prevents
+   double-messaging. */
+async function loadAbsent(){
+  const box=$('absentBody'); if(box) box.innerHTML='<div class="empty">Loading…</div>';
+  const since=new Date(Date.now()-7*24*60*60*1000).toISOString();
+  const {data,error}=await sb.from('gl_jobs')
+    .select('id,name,hp,plate,model,cust_type,workshop_name,no_show,no_show_at,no_show_reminded_at')
+    .eq('no_show',true).gte('no_show_at',since).order('no_show_at',{ascending:false});
+  if(error){ if(box) box.innerHTML='<div class="empty">Error: '+esc(error.message)+'</div>'; return; }
+  const rows=data||[];
+  if(!rows.length){ if(box) box.innerHTML='<div class="empty">No absent customers in the last 7 days. 🎉</div>'; return; }
+  box.innerHTML=rows.map(j=>{
+    const nm=j.name||j.workshop_name||'Customer';
+    const when=j.no_show_at?new Date(j.no_show_at).toLocaleDateString('en-GB'):'';
+    const done=!!j.no_show_reminded_at;
+    const phone=(j.hp||'').toString();
+    return `<div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div style="min-width:0">
+          <div style="font-weight:800">${esc(nm)}${done?' <span style="font-size:10px;color:#16A34A;border:1px solid #16A34A;border-radius:6px;padding:0 5px;vertical-align:middle">reminded</span>':''}</div>
+          <div style="font-size:12px;color:var(--text2)">${esc(j.model||'')}${j.plate?' · '+esc(j.plate):''}${when?' · absent '+when:''}</div>
+          <div style="font-size:12px;color:var(--text3)">${esc(phone||'no phone')}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex:0 0 auto">
+          <button class="btn btn-pri" onclick="remindAbsent('${j.id}')" ${phone?'':'disabled'}>💬 Remind</button>
+          <button class="btn btn-ghost" style="border:1px solid var(--gold);color:var(--gold)" onclick='rescheduleAbsent(${JSON.stringify(j).replace(/'/g,"&#39;")})'>📅 Reschedule</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* Reschedule an absent customer: create a FRESH booking for the new date so
+   they appear as an appointment again, then clear the absent flag so they leave
+   the Absent list (they're rebooked). */
+async function rescheduleAbsent(j){
+  if(!j || !j.id){ toast('No record'); return; }
+  const who=j.name||j.workshop_name||'this customer';
+  const picked=await pickDateTime({title:`Reschedule ${who}`, time:'10:00'});
+  if(!picked) return;
+  const newDate=picked.date, newTime=picked.time;
+  const [Y,M,D]=newDate.split('-').map(Number);
+  const [h,mi]=newTime.split(':').map(Number);
+  const dt=new Date(Y,M-1,D,h,mi,0);
+  if(isNaN(dt.getTime())){ alert('Invalid date/time.'); return; }
+  if(!confirm(`Rebook ${who} on:\n${newDate} at ${newTime}?`)) return;
+
+  // build notes in the same format the job card reads (Name / Phone / Car / Plate)
+  const notes=[`Name: ${j.name||''}`,`Phone: ${j.hp||''}`,`Car: ${j.model||''}`,`Plate: ${j.plate||''}`].join(' | ');
+  const booking={
+    scheduled_at:dt.toISOString(),
+    status:'pending',
+    source:'reschedule',
+    service_name:(Array.isArray(j.services)&&j.services[0]&&j.services[0].desc)?j.services[0].desc:'',
+    notes:notes
+  };
+  const {error:be}=await sb.from('gl_bookings').insert(booking);
+  if(be){ alert('Rebook failed: '+be.message); return; }
+  // clear the absent flag so they leave the Absent list
+  await sb.from('gl_jobs').update({no_show:false, no_show_at:null, no_show_reminded_at:null}).eq('id',j.id);
+  toast('Rebooked for '+newDate+' '+newTime+' · removed from Absent');
+  await loadJobs(); loadAbsent();
+}
+
+/* Reschedule an ACTIVE job to another day: creates a fresh booking on the new
+   date (so it reappears as an appointment that day) and removes the current
+   in-progress job from the board. Reuses the tapable date picker. */
+async function rescheduleJob(id){
+  const j=(JOBS||[]).find(x=>String(x.id)===String(id));
+  if(!j){ toast('Job not found'); return; }
+  const who=j.name||j.workshop_name||'this customer';
+  const picked=await pickDateTime({title:`Reschedule ${who}`, time:'10:00'});
+  if(!picked) return;
+  const newDate=picked.date, newTime=picked.time;
+  const [Y,M,D]=newDate.split('-').map(Number);
+  const [h,mi]=newTime.split(':').map(Number);
+  const dt=new Date(Y,M-1,D,h,mi,0);
+  if(isNaN(dt.getTime())){ alert('Invalid date/time.'); return; }
+  if(!confirm(`Move ${who} to:\n${newDate} at ${newTime}?\n\nThis removes the job from today's board and rebooks it for that day.`)) return;
+
+  const notes=[`Name: ${j.name||''}`,`Phone: ${j.hp||''}`,`Car: ${j.model||''}`,`Plate: ${j.plate||''}`].join(' | ');
+  const booking={
+    scheduled_at:dt.toISOString(),
+    status:'pending',
+    source:'reschedule',
+    service_name:(Array.isArray(j.services)&&j.services[0]&&j.services[0].desc)?j.services[0].desc:'',
+    notes:notes
+  };
+  const {error:be}=await sb.from('gl_bookings').insert(booking);
+  if(be){ alert('Reschedule failed: '+be.message); return; }
+  // remove the active job from the board (it's been moved to another day)
+  await sb.from('gl_jobs').update({status:'rescheduled'}).eq('id',j.id);
+  toast('Moved to '+newDate+' '+newTime);
+  await loadJobs(); showView('list');
+}
+
+async function remindAbsent(id){
+  const {data:j}=await sb.from('gl_jobs').select('id,name,hp,plate,model,workshop_name').eq('id',id).maybeSingle();
+  if(!j){ toast('Job not found'); return; }
+  let phone=(j.hp||'').toString().replace(/\D/g,'');
+  if(!phone){ toast('No phone number for this customer'); return; }
+  if(phone.startsWith('0')) phone='60'+phone.slice(1); else if(!phone.startsWith('60')) phone='60'+phone;
+  const h=new Date().getHours();
+  const greet=h<12?'Good Morning':(h<18?'Good Afternoon':'Good Evening');
+  const car=[j.model,j.plate].map(s=>String(s||'').trim()).filter(Boolean).join(', ');
+  const carTag=car?`[${car}]`:'your car';
+  const msg=
+    `${greet} Mr/Mrs 😊 This is Mia from GrandLab Detailing.\n`+
+    `We noticed you weren't able to make your appointment for ${carTag} — no worries at all, it happens! 🚗\n`+
+    `We'd love to welcome you back. Would you like us to arrange a new slot for you?\n`+
+    `📅 Just reply with your preferred date & time\n`+
+    `✅ Or reply YES and we'll suggest the next available slot\n`+
+    `Thank you for choosing GrandLab — we look forward to taking care of your car! ✨`;
+  const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const url=isMobile?`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`:`https://web.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`;
+  window.open(url,'_blank');
+  await sb.from('gl_jobs').update({no_show_reminded_at:new Date().toISOString()}).eq('id',id);
+  toast('WhatsApp opened · marked reminded');
+  loadAbsent();
+}
+async function delJob(id){ if(!confirm('Delete this job?'))return; await sb.from('gl_jobs').delete().eq('id',id); toast('Deleted'); loadJobs(); showView('list'); }
+
+/* ---------- REPORT ---------- */
+function renderReport(){
+  const start=new Date(); start.setHours(0,0,0,0);
+  const todays=JOBS.filter(j=>(j.created_at||0)>=start.getTime());
+  const total=todays.reduce((a,j)=>a+(parseFloat(j.total)||0),0);
+  $('reportBody').innerHTML=`
+    <div style="display:flex;gap:10px;margin-bottom:12px">
+      <div class="card" style="flex:1;text-align:center;margin:0"><div style="font-size:24px;font-weight:800">${todays.length}</div><div style="font-size:11px;color:var(--text3)">Total Jobs</div></div>
+      <div class="card" style="flex:1;text-align:center;margin:0"><div style="font-size:24px;font-weight:800">RM ${total.toFixed(0)}</div><div style="font-size:11px;color:var(--text3)">Total Value</div></div>
+    </div>
+    ${todays.map(j=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${esc(j.plate)} · ${esc(j.name||'')}</span><span style="font-weight:700">RM ${(parseFloat(j.total)||0).toFixed(0)}</span></div>`).join('')||'<div class="empty">No jobs today yet.</div>'}`;
+}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ---------- PRINT SLIP (exact format from current job card) ---------- */
+function printSlip(job){
+  if(!job)return;
+  const custName = job.name || job.workshop_name || '';
+  job=Object.assign({},job,{name:custName,date:new Date().toLocaleDateString('en-GB'),total:(parseFloat(job.total)||0).toFixed(2),depAmt:job.dep_amt,soNum:job.so_num,mochiDone:job.mochi_done,excelDone:job.excel_done,mochiReceipt:job.mochi_receipt,sqlInvoice:job.sql_invoice,sqlKnockoff:job.sql_knockoff,hp:job.hp});
+  const w=window.open('','_blank');
+  if(w){ w.document.write(buildSlip(job)); w.document.close(); setTimeout(()=>w.print(),700); }
+}
+
+/* ===== exact print slip from current job card ===== */
+function buildSlip(job){
+  const svcs=job.services||[];
+  let svcRows='';
+  for(let i=0;i<7;i++){
+    const s=svcs[i]||{};
+    svcRows+='<tr>'
+      +'<td style="border:1px solid #000;padding:4px 6px;text-align:center;width:30px">'+(i+1)+'</td>'
+      +'<td style="border:1px solid #000;padding:4px 6px;text-align:center;width:70px">'+(s.staff||'')+'</td>'
+      +'<td style="border:1px solid #000;padding:4px 6px">'+(s.desc||'')+'</td>'
+      +'<td style="border:1px solid #000;padding:4px 6px;text-align:right;width:80px">'+(s.price?'RM '+parseFloat(s.price).toFixed(2):'RM')+'</td>'
+      +'</tr>';
+  }
+  const defText=(job.defects||[]).filter(d=>d.note).map(d=>d.note+(d.status!=='noted'?' ('+d.status+')':'')).join(', ');
+  const isCash=job.payment==='Cash';
+  const isOnline=job.payment==='Online Transfer';
+  const isCreditCard=job.payment==='Credit Card';
+  const isDebitCard=job.payment==='Debit Card';
+  const isTng=job.payment==='TNG / QR Pay';
+  const isPoint=job.payment==='Point (Credit)';
+  const chk='&#10003;';
+  // Get logo from page
+  const logoEl=document.getElementById('gl-logo')||document.querySelector('img[alt="Grandlab logo"]')||document.querySelector('img[id="gl-logo"]');
+  const logoSrc=logoEl?logoEl.src:'';
+  return'<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sales Order '+job.plate+'</title>'
+    +'<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;font-size:12px;color:#000;padding:16px;max-width:680px;margin:0 auto}'
+    +'.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}'
+    +'.title{font-size:18px;font-weight:900;font-style:italic}'
+    +'.info-row{display:flex;align-items:baseline;margin-bottom:5px;gap:6px}'
+    +'.info-row .lbl{font-weight:700;font-size:11px;white-space:nowrap;min-width:90px}'
+    +'.info-row .val{border-bottom:1px solid #000;flex:1;min-height:16px;padding:0 4px;font-size:12px}'
+    +'.info-2col{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-bottom:5px}'
+    +'.staff-codes{font-size:10px;margin:6px 0 8px;line-height:1.6}'
+    +'table{width:100%;border-collapse:collapse;margin-bottom:8px}'
+    +'th{border:1px solid #000;padding:4px 6px;font-weight:700;font-size:11px;background:#f0f0f0}'
+    +'.remark-box{border-bottom:1px solid #000;min-height:14px;margin-bottom:4px;padding:0 4px}'
+    +'.divider{border-top:2px solid #000;margin:10px 0}'
+    +'.pm-box{width:18px;height:18px;border:1.5px solid #000;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;margin-right:4px}'
+    +'.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-top:12px;padding-top:10px;border-top:1.5px solid #000}'
+    +'.admin-line{border-bottom:1px solid #000;min-height:18px;padding:0 4px;margin-top:3px}'
+    +'.footnotes{font-size:9px;line-height:1.6;margin-top:10px;color:#333}'
+    +'@media print{body{padding:8px}.no-print{display:none!important}}'
+    +'</style></head><body>'
+    +'<div class="no-print" style="position:fixed;top:0;left:0;right:0;background:#1a1a1a;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;z-index:999"><span style="color:#fff;font-size:13px;font-weight:600">Sales Order</span><button onclick="window.close()" style="background:#fff;color:#111;border:none;border-radius:6px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer">x Close</button></div><div style="height:44px"></div>'
+    +'<div class="top"><div><div class="title">SALES ORDER RECORD</div></div>'
+    +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">'
+    +'<div style="font-size:11px;color:#333">GL/SALES/SO/V1</div>'
+    +(logoSrc?'<img src="'+logoSrc+'" style="width:80px;margin-top:4px">':'')
+    +'</div></div>'
+    +'<div class="info-row"><span class="lbl">* CUSTOMER:</span><span class="val">'+(job.name||'')+'</span></div>'
+    +'<div class="info-row"><span class="lbl">* CAR MODEL:</span><span class="val">'+(job.model||'')+'</span></div>'
+    +'<div class="info-2col">'
+    +'<div class="info-row"><span class="lbl">* CAR PLATE:</span><span class="val">'+(job.plate||'')+'</span></div>'
+    +'<div class="info-row"><span class="lbl">* EMAIL:</span><span class="val">'+(job.email||'')+'</span></div>'
+    +'</div><div class="info-2col">'
+    +'<div class="info-row"><span class="lbl">* H/P NUMBER:</span><span class="val">'+(job.hp||'')+'</span></div>'
+    +'<div class="info-row"><span class="lbl">ATTEND BY:</span><span class="val">'+(job.staff||'')+'</span></div>'
+    +'</div><div class="info-2col">'
+    +'<div class="info-row"><span class="lbl">DATE:</span><span class="val">'+(job.date||'')+'</span></div>'
+    +'<div class="info-row"><span class="lbl">INTRODUCER:</span><span class="val">'+(job.intro||'')+'</span></div>'
+    +'</div>'
+    +'<div class="staff-codes"><strong>STAFF REFER CODE:</strong> 1.IQA &nbsp;2.SHAFIQ &nbsp;3.ALEX &nbsp;4.JIMMY</div>'
+    +'<table><thead><tr><th style="text-align:center">NO</th><th style="text-align:center">STAFF CODE</th><th>DESCRIPTION</th><th style="text-align:right">PRICE</th></tr></thead>'
+    +'<tbody>'+svcRows+'</tbody></table>'
+    +'<div style="font-weight:700;font-size:11px;margin-bottom:3px">REMARK:</div>'
+    +'<div class="remark-box">'+defText+'</div><div class="remark-box"></div>'
+    +'<div class="divider"></div><div style="height:6px"></div><div class="divider"></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+    +'<div>'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;font-weight:700">'
+    +'PAID DEPOSIT? <div style="display:flex;gap:10px;margin-left:4px">'
+    +'<span><span class="pm-box">'+(job.deposit?chk:'')+'</span>YES</span>'
+    +'<span><span class="pm-box">'+(!job.deposit?chk:'')+'</span>NO</span>'
+    +'</div></div>'
+    +'<div class="info-row"><span class="lbl">DEPOSIT HOW MUCH?</span><span class="val">'+(job.deposit&&job.depAmt?'RM '+job.depAmt:'')+'</span></div>'
+    +'<div class="info-row"><span class="lbl">TOTAL AMOUNT</span><span class="val">RM '+job.total+'</span></div>'
+    +(job.deposit&&job.depAmt?'<div class="info-row"><span class="lbl">DEPOSIT PAID</span><span class="val">RM '+job.depAmt+'</span></div>'
+    +'<div class="info-row" style="font-weight:700;color:#c00"><span class="lbl">BALANCE DUE</span><span class="val">RM '+(parseFloat(job.total||0)-parseFloat(job.depAmt||0)).toFixed(2)+'</span></div>':'')
+    +'<div class="info-row"><span class="lbl">PAYMENT</span><span class="val"></span></div>'
+    +'<div class="info-row"><span class="lbl">PAYMENT DATE:</span><span class="val">'+(job.status==='held'?'':job.date)+'</span></div>'
+    +'</div>'
+    +'<div>'
+    +'<div style="font-weight:700;font-size:11px;text-decoration:underline;margin-bottom:6px">PAYMENT METHOD:</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">'
+    +'<div style="font-size:11px;font-weight:700"><span class="pm-box">'+(isPoint?chk:'')+'</span>POINT (CREDIT)</div>'
+    +'<div style="font-size:11px;font-weight:700"><span class="pm-box">'+(isCash?chk:'')+'</span>CASH</div>'
+    +'<div style="font-size:11px;font-weight:700"><span class="pm-box">'+(isOnline?chk:'')+'</span>ONLINE</div>'
+    +'<div style="font-size:11px;font-weight:700"><span class="pm-box">'+(isCreditCard?chk:'')+'</span>CREDIT CARD</div>'
+    +'<div style="font-size:11px;font-weight:700"><span class="pm-box">'+(isDebitCard?chk:'')+'</span>DEBIT CARD</div>'
+    +'<div style="font-size:11px;font-weight:700"><span class="pm-box">'+(isTng?chk:'')+'</span>TNG / QR PAY</div>'
+    +'</div></div></div>'
+    +'<div class="admin-grid">'
+    +'<div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700"><div class="pm-box">'+(job.mochiDone?chk:'')+'</div>MOCHI:</div>'
+    +'<div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700"><div class="pm-box">'+(job.excelDone?chk:'')+'</div>EXCEL:</div>'
+    +'<div><div style="font-size:12px;font-weight:700">MOCHI RECEIPT:</div><div class="admin-line">'+(job.mochiReceipt||'')+'</div></div>'
+    +'<div><div style="font-size:12px;font-weight:700">SQL INVOICE:</div><div class="admin-line">'+(job.sqlInvoice||'')+'</div></div>'
+    +'<div style="grid-column:span 2"><div style="font-size:12px;font-weight:700">SQL KNOCK OFF:</div><div class="admin-line">'+(job.sqlKnockoff||'')+'</div></div>'
+    +'</div>'
+    +'<div class="footnotes">*PLEASE FILL IN STAFF CODE FOLLOW BY THE REFER CODE WHICH STAFF ARE DOING THE SERVICES.<br>'
+    +'*PLEASE ALWAYS PASS THE SALES ORDER FORM TO RECEPTION AFTER COMPLETED JOB.<br>'
+    +'*FOR PPF / WRAP / TINTED JOB PLEASE ATTACH A PHOTO OF SALES ORDER FORM, A5 COMM SCHEME, CAR PHOTO TO WHATSAPP GROUP.</div>'
+    +'<div style="position:fixed;bottom:0;left:0;right:0;background:#1a1a1a;padding:10px 16px;display:flex;gap:8px;justify-content:center;-webkit-print-color-adjust:exact" class="no-print">'
+    +'<button onclick="window.print()" style="background:#fff;color:#111;border:none;border-radius:6px;padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer">🖨 Print</button>'
+    +'<button onclick="window.close()" style="background:#555;color:#fff;border:none;border-radius:6px;padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer">✕ Close</button>'
+    +'</div>'
+    +'<div style="height:60px"></div>'
+    +'</body></html>';
+}
+
+
+boot();
+
+/* Auto-uppercase all text inputs as you type (skip email/password/number/phone) */
+document.addEventListener('input',function(e){
+  const el=e.target;
+  if(el.tagName!=='INPUT') return;
+  const t=(el.type||'text').toLowerCase();
+  if(t==='email'||t==='password'||t==='number'||t==='tel'||el.inputMode==='numeric') return;
+  if(el.id==='email'||el.id==='pass'||el.id==='f_hp'||el.id==='f_hp2'||el.id==='f_email') return;
+  const s=el.selectionStart, en=el.selectionEnd, up=el.value.toUpperCase();
+  if(el.value!==up){ el.value=up; try{el.setSelectionRange(s,en);}catch(_){} }
+},true);
+</script>
+</body>
+</html>
