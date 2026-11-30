@@ -1365,8 +1365,21 @@ async function loadCustPackages(){
     // it is the customer's shared wash rather than this car's own balance
     const other=(plate && norm(p.vehicle_label)!==plate)
       ? ` <span style="opacity:.7">(${esc(p.vehicle_label||'')})</span>` : '';
-    return `<div class="chip" onclick="usePkg('${p.id}')">🎟️ ${esc(p.service_name)} · ${p.remaining} left${other}</div>`;
+    return `<div class="chip" data-pkg="${p.id}" onclick="usePkg('${p.id}')">${p.pkg_type==='bundle'?'🎁':'🎟️'} ${esc(p.service_name)} · ${p.remaining} left${other}</div>`;
   }).join('');
+  // Build 52: name the bundle on its lines (read only; if the server side is not ready the chips simply stay as they are)
+  if(CAR_PACKAGES.some(p=>p.pkg_type==='bundle')) bundleChipNames_(digits,plate,owner);
+}
+async function bundleChipNames_(phone,plate,owner){
+  try{
+    const {data,error}=await sb.rpc('gl_customer_bundles',{p_phone:phone||'',p_plate:plate||'',p_customer:owner||null});
+    if(error||!Array.isArray(data)) return;
+    data.forEach(r=>{
+      if(!r.bundle_name) return;
+      const el=document.querySelector('#pkgChips [data-pkg="'+r.id+'"]');
+      if(el && !el.dataset.named){ el.dataset.named='1'; el.title='Bundle: '+r.bundle_name+(r.invoice_no?' ('+r.invoice_no+')':''); el.insertAdjacentText('beforeend',' · '+r.bundle_name); }
+    });
+  }catch(e){ /* not ready: leave the chips alone */ }
 }
 
 /* ---------- PHOTOS (ImgBB -> Supabase urls) ---------- */
@@ -1690,7 +1703,17 @@ async function deductPackages_(j){
     if(!desc) continue;
     // explicit package row chosen on the line -> deduct it directly
     if(s.pkg_id){
-      const {data:pk}=await sb.from('gl_packages').select('id,total_uses,used_uses,service_name').eq('id',s.pkg_id).maybeSingle();
+      const {data:pk}=await sb.from('gl_packages').select('id,total_uses,used_uses,service_name,pkg_type').eq('id',s.pkg_id).maybeSingle();
+      if(pk && pk.pkg_type==='bundle'){
+        // Build 52: a bundle line is spent only on ITS OWN service (the server checks the name), atomically
+        try{
+          const {data:bd,error:bErr}=await sb.rpc('gl_deduct_bundle_line',{p_package_id:pk.id,p_service:desc,p_phone:phone,p_plate:plate,p_customer:j.customer_id||null});
+          const r=Array.isArray(bd)?bd[0]:bd;
+          if(!bErr && r && r.ok===true){ any=true; toast(pk.service_name+' deducted · '+r.left+' left'); }
+          else toast('⚠️ '+pk.service_name+' not deducted ('+(bErr?bErr.message:((r&&r.reason)||'unknown'))+')');
+        }catch(e){ toast('⚠️ '+pk.service_name+' not deducted'); }
+        continue;
+      }
       if(pk){
         const used=(pk.used_uses||0)+1;
         if(used>(pk.total_uses||0)){ toast('⚠️ '+pk.service_name+' no balance left'); }

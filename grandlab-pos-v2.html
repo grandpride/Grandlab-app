@@ -1027,15 +1027,23 @@ async function deleteTx(i){
   const restoreIds = Array.isArray(r.pkg_used_ids)&&r.pkg_used_ids.length
       ? r.pkg_used_ids : (r.pkg_used_id!=null?[r.pkg_used_id]:[]);
   const willRestore = restoreIds.length>0;
+  try{
+    const {data:pi}=await sb.from('gl_payments').select('items').eq('id',r.id).maybeSingle();
+    let its=pi&&pi.items; if(typeof its==='string'){ try{ its=JSON.parse(its); }catch(e){ its=[]; } }
+    if(Array.isArray(its) && its.some(x=>x&&x.bundle)){
+      alert('This sale sold a bundle, so its balances would stay with the customer. Do not delete it here: tell Claude the invoice '+(r.invoice_no||'')+' and it will be fixed properly.');
+      return;
+    }
+  }catch(e){ /* lookup failed: carry on as before */ }
   if(!confirm('Delete this sale for '+(r.customer_name||'customer')+' ('+RM(r.net_paid)+')?\n\n'
     +(willRestore?'The package balance used will be added back. ':'')
     +'The job will be reopened so you can redo it, and its row on the sheet will be cleared.')) return;
   // restore every package visit this sale used (so a redo won't double-deduct)
   for(const pid of restoreIds){
     try{
-      const {data:pk}=await sb.from('gl_packages').select('id,used_uses').eq('id',pid).maybeSingle();
+      const {data:pk}=await sb.from('gl_packages').select('id,used_uses,pkg_type').eq('id',pid).maybeSingle();
       if(pk && (pk.used_uses||0)>0){
-        await sb.from('gl_packages').update({used_uses:pk.used_uses-1}).eq('id',pk.id);
+        await sb.from('gl_packages').update(pk.pkg_type==='bundle'?{used_uses:pk.used_uses-1,status:'active'}:{used_uses:pk.used_uses-1}).eq('id',pk.id);
       }
     }catch(e){}
   }
@@ -1543,7 +1551,7 @@ async function loadCheckoutPackages(job){
   // each package is its own row, so a redemption always hits a real balance.
   const pk=String(phone||'').replace(/[^0-9]/g,'').replace(/^(60|0)/,'');
   const isCoat=n=>/(coat|maintenance|mohs|cancoat|infinite|matte|ppf)/i.test(n||'');
-  const cols='id,owner_id,vehicle_label,service_name,total_uses,used_uses,phone_key,status';
+  const cols='id,owner_id,vehicle_label,service_name,total_uses,used_uses,phone_key,status,pkg_type';
   let rows=[];
   if(plate){
     const {data}=await sb.from('gl_packages').select(cols).eq('status','active').ilike('vehicle_label',plate);
@@ -1582,7 +1590,7 @@ async function quoteMember(){
   PAY.memberDisc=0; PAY.memberQuote=null;
   const cust=(CUR&&CUR.customer_id)||null;   // never throw here - it would block the sale
   if(!cust) return;
-  const lines=(jobServices(CUR)||[]).map(x=>({desc:svcDesc(x), price:svcPrice(x)}));
+  const lines=(jobServices(CUR)||[]).map(x=>(x&&x._bundle?{desc:svcDesc(x), price:svcPrice(x), bundle:true}:{desc:svcDesc(x), price:svcPrice(x)}));
   try{
     const {data,error}=await sb.rpc('gl_member_quote',{p_customer:cust,p_lines:lines});
     if(error) throw error;
@@ -1664,7 +1672,7 @@ function pkgCoverBreakdown_(){
   if(!sel.length) return [];
   const norm=s=>String(s||'').toLowerCase().replace(/^\s*\d+\s*x?\s*(times?\s*)?/i,'').replace(/\s*package\s*$/i,'').replace(/\s+/g,' ').trim();
   const svcs=jobServices(CUR)||[];
-  const claimed=new Array(svcs.length).fill(false);
+  const claimed=svcs.map(s=>!!(s&&s._bundle));   // a bundle line is already one special price: no package covers it
   const out=[], unmatched=[];
   sel.forEach(pkg=>{
     const pkgName=norm(pkg.service_name);
@@ -1712,6 +1720,7 @@ function pkgTargetRow_(p){
   const key=pkgKey_(p);
   const row=bd.find(b=>pkgKey_(b.pkg)===key);
   if(!row || (!row.needsTarget && !row.chosen)) return '';
+  if(p && p.pkg_type==='bundle') return `<div class="adj" style="padding-top:0"><span class="lab" style="color:var(--ink3);font-size:12px"><i class="ti ti-alert-triangle" style="color:var(--gold-deep)"></i> Bundle line: it only covers its own service, so it covers nothing on this bill</span></div>`;
   const svcs=jobServices(CUR)||[];
   const sel=(PAY.pkgTarget||{})[key];
   const opts=svcs.map((s,i)=>`<option value="${i}" ${sel===i?'selected':''}>${esc(svcDesc(s))} — ${RM(Number(svcPrice(s))||0)}</option>`).join('');
@@ -1743,6 +1752,7 @@ async function applyPkgDeductions_(){
   const ids=[];
   if(PAY.voucher) return ids;
   for(const pkg of selectedPkgs_()){
+    if(pkg.pkg_type==='bundle') continue;   // bundle lines are spent by useBundleLines_ (matched to their own service)
     if(pkg.id){
       const {data:pk}=await sb.from('gl_packages').select('id,total_uses,used_uses')
         .eq('id',pkg.id).maybeSingle();
@@ -1764,12 +1774,75 @@ async function applyPkgDeductions_(){
   return ids;
 }
 
+/* ---------- BUNDLES (Build 52) ----------
+   Additive. A bundle is sold as ONE line at its own fixed price, paid in full at once; after the payment is saved
+   gl_sell_bundle creates one balance per bundle line (once per invoice, so a retry never doubles them). A bundle
+   line is spent only on its own service (gl_deduct_bundle_line), before any money moves. No member discount, no
+   package cover, no commission, no refund. The Bundles section stays hidden until the server side is ready.      */
+let BUNDLES=[];
+function isCoatLike_(n){ return /(coat|maintenance|mohs|cancoat|infinite|matte|ppf)/i.test(n||''); }
+function hasBundle_(){ return (jobServices(CUR)||[]).some(x=>x&&x._bundle); }
+async function loadBundles_(){
+  try{
+    const r=await sb.rpc('gl_bundles_active',{});
+    if(r.error) throw r.error;
+    // gl_customer_bundles fails until the bundle columns exist (BUNDLE-COLUMNS.bat), so nothing can be sold before then
+    const pr=await sb.rpc('gl_customer_bundles',{p_phone:'',p_plate:''});
+    if(pr.error) throw pr.error;
+    BUNDLES=(Array.isArray(r.data)?r.data:[]).filter(b=>b&&b.id&&Number(b.price)>0&&Array.isArray(b.items)&&b.items.length);
+  }catch(e){ BUNDLES=[]; }
+}
+function pickBundle(idx){
+  const b=(window._bundleMap||[])[idx]; if(!b) return;
+  const phone=String(CUR.hp||CUR.phone||'').replace(/[^0-9]/g,'');
+  if(phone.length<8 && !CUR.customer_id){ alert('A bundle belongs to the customer. Add the customer\u2019s phone number first.'); return; }
+  if((b.items||[]).some(i=>isCoatLike_(i.name)) && !String(CUR.plate||'').trim()){ alert('This bundle has a coating / maintenance / PPF line, which stays with the car. Add the car plate first.'); return; }
+  if(hasBundle_()){ toast('Only one bundle per bill'); return; }
+  if(!confirm('Add bundle "'+b.name+'" for '+RM(Number(b.price))+'?\n\n'+(b.items||[]).map(i=>i.qty+' x '+i.name).join('\n')+'\n\nPaid in full now. No refund, no transfer.')) return;
+  _addLine(b.name,Number(b.price),null,{_bundle:b.id});
+  closeModal('catModal');
+}
+/* Spend the bundle lines switched on in the package list, each only on its own service line. Runs BEFORE any
+   wallet / points / payment step, so a refused line stops the sale with nothing charged. */
+async function useBundleLines_(){
+  const ids=[];
+  if(PAY.voucher) return ids;
+  const sel=selectedPkgs_().filter(p=>p&&p.pkg_type==='bundle'&&p.id);
+  if(!sel.length) return ids;
+  const bd=pkgCoverBreakdown_();
+  for(const pkg of sel){
+    const row=bd.find(b=>pkgKey_(b.pkg)===pkgKey_(pkg));
+    if(!row || row.needsTarget || row.chosen) continue;   // matches no service line on this bill: nothing is used
+    const {data,error}=await sb.rpc('gl_deduct_bundle_line',{
+      p_package_id:pkg.id, p_service:pkg.service_name||'',
+      p_phone:(CUR.hp||CUR.phone||'').toString(), p_plate:(CUR.plate||'').toString(), p_customer:CUR.customer_id||null });
+    const r=Array.isArray(data)?data[0]:data;
+    if(error || !r || r.ok!==true) throw new Error('Bundle line "'+cleanPkgName(pkg.service_name)+'" could not be used ('+(error?error.message:((r&&r.reason)||'unknown'))+'). Nothing was charged. Refresh and try again.');
+    ids.push(pkg.id);
+  }
+  return ids;
+}
+/* After the payment is saved: create the balances of every bundle line on the bill (once per invoice). */
+async function sellBundlesSold_(invoice){
+  const done=[];
+  for(const ln of (jobServices(CUR)||[]).filter(x=>x&&x._bundle)){
+    const {data,error}=await sb.rpc('gl_sell_bundle',{
+      p_bundle:ln._bundle, p_invoice:invoice,
+      p_phone:(CUR.hp||CUR.phone||'').toString(), p_plate:(CUR.plate||'').toString(), p_customer:CUR.customer_id||null });
+    const r=Array.isArray(data)?data[0]:data;
+    if(error) throw new Error(svcDesc(ln)+' \u2014 '+error.message);
+    if(!r || r.ok!==true) throw new Error(svcDesc(ln)+' \u2014 not created');
+    done.push(svcDesc(ln)+' ('+((r.lines||[]).length)+' lines)');
+  }
+  return done;
+}
+
 /* Create the balance a newly-sold package entitles the customer to. */
 async function createSoldPackages_(){
   const created=[];
   for(const it of jobServices(CUR)){
     const nm=svcDesc(it);
-    if(!nm) continue;
+    if(!nm || it._bundle) continue;   // a bundle line is handled by sellBundlesSold_
     const {data:cat}=await sb.from('gl_services')
       .select('name,is_package,pkg_uses,pkg_type')
       .eq('is_package',true).ilike('name',nm).limit(1).maybeSingle();
@@ -1847,7 +1920,7 @@ function renderCheckout(){
     </div>
 
     <div class="section-h">Order</div>
-    ${svc.length?svc.map((s,i)=>`<div class="lineitem"><span class="d">${esc(svcDesc(s))}${s._added?` <span style="color:var(--gold-deep);font-size:11px">+added</span>`:''}</span><span class="p"><span onclick="editItemPrice(${i})" style="cursor:pointer;border-bottom:1px dashed var(--ink3)" title="Tap to edit amount">${RM(svcPrice(s))}</span> <i class="ti ti-pencil" style="cursor:pointer;color:var(--ink3);font-size:12px;margin-left:2px" onclick="editItemPrice(${i})"></i>${s._added?` <i class="ti ti-x" style="cursor:pointer;color:#c00;margin-left:6px" onclick="rmItem(${i})"></i>`:''}</span></div>`).join('')
+    ${svc.length?svc.map((s,i)=>`<div class="lineitem"><span class="d">${esc(svcDesc(s))}${s._added?` <span style="color:var(--gold-deep);font-size:11px">+added</span>`:''}${s._bundle?` <span style="color:var(--gold-deep);font-size:11px;border:1px solid currentColor;border-radius:5px;padding:0 4px">bundle</span>`:''}</span><span class="p"><span onclick="editItemPrice(${i})" style="cursor:pointer;border-bottom:1px dashed var(--ink3)" title="Tap to edit amount">${RM(svcPrice(s))}</span> <i class="ti ti-pencil" style="cursor:pointer;color:var(--ink3);font-size:12px;margin-left:2px" onclick="editItemPrice(${i})"></i>${s._added?` <i class="ti ti-x" style="cursor:pointer;color:#c00;margin-left:6px" onclick="rmItem(${i})"></i>`:''}</span></div>`).join('')
       :`<div class="lineitem"><span class="d">Total</span><span class="p">${RM(PAY.gross)}</span></div>`}
     <button class="btn-mini" style="margin-top:10px" onclick="addItem()"><i class="ti ti-plus"></i> Add service / product</button>
     ${pkgCoverBreakdown_().filter(b=>b.amount>0).map(b=>`<div class="lineitem" style="margin-top:6px;color:var(--gold-deep)"><span class="d"><i class="ti ti-ticket"></i> Covered by ${esc(cleanPkgName(b.pkg.service_name))}</span><span class="p">− ${RM(b.amount)}</span></div>`).join('')}
@@ -1866,7 +1939,7 @@ function renderCheckout(){
         ? ' <span style="font-size:9px;color:var(--gold-deep);border:1px solid currentColor;border-radius:5px;padding:0 3px">'+esc(p.vehicle_label)+'</span>'
         : '';
       return `<div class="adj">
-        <span class="lab"><i class="ti ti-package"></i> ${esc(cleanPkgName(p.service_name))}${allcars} <b style="color:var(--gold-deep)">· ${bal} left</b>${on?` <span style="color:var(--ink3);font-size:11px">(will use 1 → ${bal-1} left)</span>`:''}</span>
+        <span class="lab"><i class="ti ti-package"></i> ${esc(cleanPkgName(p.service_name))}${allcars}${p.pkg_type==='bundle'?' <span style="font-size:9px;color:var(--gold-deep);border:1px solid currentColor;border-radius:5px;padding:0 3px">bundle</span>':''} <b style="color:var(--gold-deep)">· ${bal} left</b>${on?` <span style="color:var(--ink3);font-size:11px">(will use 1 → ${bal-1} left)</span>`:''}</span>
         <button class="toggle ${on?'on':''}" onclick="togglePkgUse(${pi})"><span class="dot"></span></button>
       </div>${on?pkgTargetRow_(p):''}`;
     }).join('')
@@ -2091,6 +2164,7 @@ async function loadCatalog(){
 }
 async function addItem(){
   await loadCatalog();
+  await loadBundles_();
   $('catSearch').value='';
   CAT_TAB='__all';
   renderCatTabs();
@@ -2106,7 +2180,7 @@ function renderCatTabs(){
   const cats=[];
   CATALOG.forEach(s=>{ const c=(s.category||'').trim(); if(c&&cats.indexOf(c)<0) cats.push(c); });
   cats.sort((a,b)=>a.localeCompare(b));
-  const tabs=[{k:'__all',label:'All'},...cats.map(c=>({k:c,label:c}))];
+  const tabs=[{k:'__all',label:'All'},...(BUNDLES.length?[{k:'__bundles',label:'Bundles'}]:[]),...cats.map(c=>({k:c,label:c}))];
   $('catTabs').innerHTML=tabs.map(t=>
     `<button class="cat-tab${CAT_TAB===t.k?' on':''}" onclick="setCatTab('${esc(t.k).replace(/'/g,"\\'")}')">${esc(t.label)}</button>`
   ).join('');
@@ -2135,6 +2209,17 @@ function renderCat(){
     </div>`;
   };
   let html='';
+  if(BUNDLES.length && (CAT_TAB==='__all'||CAT_TAB==='__bundles')){
+    const bl=BUNDLES.filter(b=>!q||String(b.name||'').toLowerCase().includes(q)||(b.items||[]).some(i=>String(i.name||'').toLowerCase().includes(q)));
+    window._bundleMap=bl;
+    html+=`<div class="cat-sec">Bundles</div>`;
+    html+= bl.length?`<div class="cat-grid">${bl.map((b,bi)=>`<div class="cat-card" onclick="pickBundle(${bi})">
+      <div class="ph"><i class="ti ti-gift"></i></div>
+      <div class="bd"><div class="nm">${esc(b.name)}</div><div class="pr">${RM(Number(b.price))}</div>
+      <div class="oos" style="color:var(--ink3);font-weight:600">${(b.items||[]).length} items</div></div></div>`).join('')}</div>`
+      :`<div class="cat-empty">No matching bundles.</div>`;
+    if(CAT_TAB==='__bundles'){ $('catContent').innerHTML=html; return; }
+  }
   html+=`<div class="cat-sec">Services</div>`;
   html+= services.length?`<div class="cat-grid">${services.map(card).join('')}</div>`:`<div class="cat-empty">No matching services.</div>`;
   html+=`<div class="cat-sec">Products</div>`;
@@ -2199,13 +2284,14 @@ function addCustomItem(){
   _addLine(desc,price,null);
   closeModal('catModal');
 }
-function _addLine(desc,price,svc){
+function _addLine(desc,price,svc,extra){
   let arr=jobServices(CUR);
   // preserve original job total if line items don't already sum to it
   const sumSvc=arr.reduce((s,x)=>s+svcPrice(x),0);
   if(arr.length===0 && PAY.gross>0){ arr=[{desc:'Job services', price:PAY.gross}]; }
   else if(Math.abs(sumSvc-PAY.gross)>0.01 && PAY.gross>0){ arr=[{desc:'Job services', price:PAY.gross}]; }
   const line={desc,price,_added:true};
+  if(extra) Object.assign(line,extra);   // Build 52: a bundle line carries its bundle id
   // tag product line so we can decrement stock on payment
   if(svc && svc.rebate_kind==='product' && svc.track_stock){ line._prodId=svc.id; }
   arr.push(line);
@@ -2226,6 +2312,7 @@ function rmItem(i){
 function editItemPrice(i){
   const arr=jobServices(CUR);
   if(i<0||i>=arr.length) return;
+  if(arr[i]&&arr[i]._bundle){ alert('A bundle has a fixed price. Remove it and add it again if it is wrong.'); return; }
   const cur=svcPrice(arr[i]);
   const raw=prompt('Edit amount for:\n'+svcDesc(arr[i])+'\n\nEnter new price (RM):', cur.toFixed(2));
   if(raw===null) return;
@@ -2505,6 +2592,7 @@ async function registerWarranties_(cur, invoice){
   const today=new Date().toISOString().slice(0,10);
   for(const s of svcs){
     const desc=svcDesc(s);
+    if(s._bundle) continue;                  // a bundle name is not a warrantable product
     const prod=matchWarrantyProduct_(desc, products);
     if(!prod) continue;                      // not a warrantable product
     // avoid duplicate: same invoice + product already registered?
@@ -2546,6 +2634,7 @@ async function confirmPay(){
   }
   $('payBtn').disabled=true; $('payBtn').innerHTML='<i class="ti ti-loader"></i> Processing…';
   try{
+    const BUNDLE_USED_IDS=await useBundleLines_();   // Build 52: before any money moves
     if(PAY.walletUsed>0 && PAY.hasProfile && CUR.customer_id){
       const {error}=await sb.rpc('gl_deduct_wallet',{p_customer:CUR.customer_id,p_amount:PAY.walletUsed});
       if(error) throw new Error('Wallet: '+error.message);
@@ -2554,7 +2643,7 @@ async function confirmPay(){
       const {error}=await sb.rpc('gl_deduct_points',{p_customer:CUR.customer_id,p_points:PAY.pointsUsed});
       if(error) throw new Error('Points: '+error.message);
     }
-    const PAID_PKG_IDS = await applyPkgDeductions_();
+    const PAID_PKG_IDS = (await applyPkgDeductions_()).concat(BUNDLE_USED_IDS);
     // A package sold at the till has to create the balance it entitles the
     // customer to. Without this the sale is recorded and nothing is redeemable.
     try{
@@ -2582,7 +2671,7 @@ async function confirmPay(){
       net_paid:net, method:methodLabel, taken_by:ME,
       attendee:CUR.attendee||null,
       sqlacc_code:CUR.sqlacc_code||null,
-      items:JSON.stringify(jobServices(CUR).map(s=>({desc:svcDesc(s),price:svcPrice(s),qty:s.qty||1,code:s.code||''})))
+      items:JSON.stringify(jobServices(CUR).map(s=>({desc:svcDesc(s),price:svcPrice(s),qty:s.qty||1,code:s.code||'',bundle:s._bundle||undefined})))
     });
     if(payErr) throw new Error('Payment: '+payErr.message);
     // A membership sold over the counter must actually make them a member.
@@ -2593,6 +2682,14 @@ async function confirmPay(){
       if(mem.length) setTimeout(()=>toast('Membership: '+mem.join(' · ')),900);
     }catch(e){
       alert('Membership NOT granted: '+(e.message||e)+
+            '\n\nThe payment went through. Quote invoice '+invoice+' to get it fixed.');
+    }
+    // A bundle sold over the counter creates its balances (once per invoice). Non-fatal like the membership step.
+    try{
+      const bs=await sellBundlesSold_(invoice);
+      if(bs.length) setTimeout(()=>toast('Bundle: '+bs.join(' \u00b7 ')),1200);
+    }catch(e){
+      alert('Bundle balance NOT created: '+(e.message||e)+
             '\n\nThe payment went through. Quote invoice '+invoice+' to get it fixed.');
     }
     registerWarranties_(CUR, invoice).catch(e=>console.warn('warranty:',e));
@@ -2626,6 +2723,7 @@ async function grantMembershipsSold_(invoice){
 
   const sold=[];
   (jobServices(CUR)||[]).forEach(s=>{
+    if(s._bundle) return;
     const t=tierByName[String(svcDesc(s)||'').trim().toLowerCase()];
     if(t) sold.push({name:svcDesc(s), tier:t, price:Number(svcPrice(s))||null});
   });
@@ -2648,6 +2746,7 @@ async function grantMembershipsSold_(invoice){
 /* ---------- boss.co close (RM0, no charge, no package deduction) ---------- */
 async function confirmBoss(){
   if(String(CUR.cust_type||'').toLowerCase()!=='boss'){ return; }
+  if(hasBundle_()){ alert('A bundle is paid in full at once, so it cannot be closed as Boss.co RM0. Remove the bundle line first.'); return; }
   if(!confirm('Close this Boss.co job as RM0 (no charge)?\nRecorded with payment method "boss.co". No package balance is used.')) return;
   const btn=$('bossBtn'); if(btn){ btn.disabled=true; btn.innerHTML='<i class="ti ti-loader"></i> Processing…'; }
   try{
@@ -2681,6 +2780,7 @@ async function confirmBoss(){
 /* ---------- mark unpaid (workshop credit) ---------- */
 async function markUnpaid(){
   if(CUR._walkin){ alert('Walk-in sales can\u2019t be marked unpaid \u2014 use Confirm payment.'); return; }
+  if(hasBundle_()){ alert('A bundle is paid in full at once, so this bill cannot be marked unpaid. Remove the bundle line, or take the payment.'); return; }
   if(!confirm('Mark this job DONE but UNPAID?\nIt leaves the board and is recorded as owing (workshop credit).')) return;
   $('unpaidBtn').disabled=true; $('unpaidBtn').innerHTML='<i class="ti ti-loader"></i> Saving…';
   try{
@@ -2695,7 +2795,7 @@ async function markUnpaid(){
     // An unpaid bill still delivers the service, so a package redeemed on it must
     // be deducted exactly as on a paid sale, and a package SOLD on it must still
     // create its balance. Neither happened before: markUnpaid touched no packages.
-    const UNPAID_PKG_IDS = await applyPkgDeductions_();
+    const UNPAID_PKG_IDS = (await useBundleLines_()).concat(await applyPkgDeductions_());
     try{
       const created=await createSoldPackages_();
       if(created.length) setTimeout(()=>toast('Package created: '+created.join(', ')),600);
