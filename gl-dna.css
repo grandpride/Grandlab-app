@@ -1,0 +1,160 @@
+/* ==========================================================================
+   gl-dna.css — Grandlab "system DNA" for the hub pages (same look as the Console)
+   OPT-IN and ADDITIVE: nothing changes on a page until it has
+       <html data-dna>   and   <link rel="stylesheet" href="gl-dna.css">
+   Remove those two things and the page is exactly as before. No JS, no ids, no layout rewrites.
+
+   Layer 1  = colours only: re-points each page's own CSS variables to the Console tokens.
+   Layer 2  = shapes only: pill buttons, 24px cards, 14px fields, soft shadow, Inter font.
+   Light + dark follow the phone setting (prefers-color-scheme), like the Console.
+   Layer 2 uses :where() so it never beats a page's own two-class rule (e.g. .btn.sec, .btn-wa).
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+/* ---------- Layer 1: tokens (light) ---------- */
+html[data-dna]{
+  color-scheme:light dark;
+  --dna-font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+
+  /* Console tokens, copied 1:1 */
+  --dna-bg:#eef0f5; --dna-card:#ffffff; --dna-text:#1d1d1f; --dna-text-2:#6b6b72; --dna-text-3:#8e8e96; --dna-text-3-pg:#65656e; /* small labels on the shop floor: a little darker than the Console's grey so they stay readable */
+  --dna-line:rgba(0,0,0,.08); --dna-line-2:rgba(0,0,0,.16); --dna-fill:#e8e8ee; --dna-fill-2:#f3f3f7;
+  --dna-btn:#ffc21a; --dna-btn-ink:#1d1d1f; --dna-accent:#8a5d00; --dna-accent-soft:rgba(255,194,26,.22);
+  --dna-ok:#17743a; --dna-ok-bg:#e1f4e7; --dna-warn:#9a5200; --dna-warn-bg:#fdeed6; --dna-bad:#b3261e; --dna-bad-bg:#fde6e4;
+  --dna-info:#1f5fbf; --dna-info-bg:#e4eefc;
+  --dna-shadow:0 1px 2px rgba(20,20,40,.04),0 8px 28px rgba(20,20,40,.06);
+  --dna-shadow-lg:0 8px 30px rgba(20,20,40,.14);
+  --dna-r-card:24px; --dna-r-field:14px; --dna-r-pill:999px;
+
+  /* hub / plate scanner / customers (variables they already use) */
+  --bg:var(--dna-bg); --card:var(--dna-card); --card2:var(--dna-fill-2);
+  --gold:var(--dna-btn); --gold-ink:var(--dna-accent);
+  --text:var(--dna-text); --text2:var(--dna-text-2); --border:var(--dna-line);
+  --green:var(--dna-ok); --red:var(--dna-bad); --amber:var(--dna-warn);
+  --sel:#fff3cf; --head:#f1f2f6;
+
+  /* job card */
+  --bg2:var(--dna-fill-2); --bg3:var(--dna-fill); --border2:var(--dna-line-2); --text3:var(--dna-text-3-pg);
+  --accent:var(--dna-text); --accent-fg:#ffffff;
+  --info-bg:var(--dna-info-bg); --info-text:var(--dna-info);
+  --warn-bg:var(--dna-warn-bg); --warn-text:var(--dna-warn);
+  --success-bg:var(--dna-ok-bg); --success-text:var(--dna-ok);
+  --danger-bg:var(--dna-bad-bg); --danger-text:var(--dna-bad);
+  --radius:16px; --radius-sm:12px;
+
+  /* POS */
+  --surface:var(--dna-card); --surface2:var(--dna-fill-2); --line:var(--dna-line); --line2:rgba(0,0,0,.06);
+  --ink:var(--dna-text); --ink2:var(--dna-text-2); --ink3:var(--dna-text-3-pg);
+  --gold-deep:var(--dna-accent); --ink-on-gold:var(--dna-btn-ink); --blue:#1f5fbf;
+  --shadow:var(--dna-shadow); --shadow-lg:var(--dna-shadow-lg);
+
+  /* helper for the few places a page hard-codes a pale/white surface */
+  --dna-pale:#fff8e1; --dna-field:#ffffff; --dna-toggle:#d6d9df;
+}
+
+/* ---------- Layer 1: tokens (dark, follows the phone) ---------- */
+@media (prefers-color-scheme:dark){
+  html[data-dna]{
+    --dna-bg:#0d0d10; --dna-card:#1c1c21; --dna-text:#f5f5f7; --dna-text-2:#a1a1aa; --dna-text-3:#8a8a94; --dna-text-3-pg:#8a8a94;
+    --dna-line:rgba(255,255,255,.09); --dna-line-2:rgba(255,255,255,.18); --dna-fill:#2a2a31; --dna-fill-2:#23232a;
+    --dna-accent:#ffd04d; --dna-accent-soft:rgba(255,194,26,.16);
+    --dna-ok:#6fd28f; --dna-ok-bg:rgba(60,170,100,.18); --dna-warn:#f0b062; --dna-warn-bg:rgba(240,176,98,.16);
+    --dna-bad:#ff8a82; --dna-bad-bg:rgba(255,138,130,.16); --dna-info:#8ab4ff; --dna-info-bg:rgba(100,150,255,.16);
+    --dna-shadow:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);
+    --dna-shadow-lg:0 8px 30px rgba(0,0,0,.5);
+    --sel:rgba(255,194,26,.16); --head:#2a2a31;
+    --accent-fg:#1c1c21; --line2:rgba(255,255,255,.07); --blue:#2f6fe0;
+    --dna-pale:rgba(255,194,26,.12); --dna-field:#23232a; --dna-toggle:#3a3a42;
+  }
+}
+
+/* ---------- Layer 2: shapes ---------- */
+html[data-dna],html[data-dna] body{font-family:var(--dna-font);-webkit-font-smoothing:antialiased}
+html[data-dna] body{background:var(--dna-bg);color:var(--dna-text)}
+html[data-dna] :where(input,select,textarea,button){font-family:inherit}
+
+/* buttons: pill. Colours stay each page's own (gold comes from --gold above). */
+html[data-dna] :where(.btn,.btn-pri,.btn-dark,.btn-ghost,.btn-sm,.btn-mini,.btn-xs,.btn2,.btn-wa,.btn-blue,.linktile,.cat-tab,.type-tab,.chip,.back){border-radius:var(--dna-r-pill)}
+html[data-dna] :where(.btn,.btn-pri,.btn-dark,.btn-wa,.btn-blue){font-weight:700}
+html[data-dna] :where(.method,.stage-btn,.size-chip){border-radius:16px}
+
+/* cards, panels, sheets */
+html[data-dna] :where(.tile,.scanwrap,.cust,.panel,.picker,.gate-box){border-radius:var(--dna-r-card)}
+html[data-dna] :where(.card,.job,.bcell,.svc-row){border-radius:18px}
+html[data-dna] :where(.tile,.scanwrap,.cust,.panel){box-shadow:var(--dna-shadow);border-color:transparent}
+html[data-dna] :where(.picker){border-radius:var(--dna-r-card) var(--dna-r-card) 0 0}
+html[data-dna] :where(.modal > div,.modal-box,.sheet){border-radius:var(--dna-r-card)}
+
+/* fields */
+html[data-dna] :where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:var(--dna-r-field)}
+html[data-dna] :where(table input,table select){border-radius:10px}
+html[data-dna] ::placeholder{color:var(--dna-text-3);opacity:1}
+
+/* ---------- Colour fixes: places that hard-code a colour (needed for dark mode) ---------- */
+/* plate scanner + hub login: dark text boxes become normal fields */
+html[data-dna] .typed input,
+html[data-dna] .gate input{background:var(--dna-field);color:var(--dna-text);border:1px solid var(--dna-line-2)}
+html[data-dna] #video{background:var(--dna-fill-2)}
+html[data-dna] .err{color:var(--dna-bad)}
+html[data-dna] body > a.back{color:#ffd04d}
+
+/* POS: white fields and pale highlight rows */
+html[data-dna] .adj input,
+html[data-dna] .split-sel,
+html[data-dna] .split-amt,
+html[data-dna] .sqlrow-in input,
+html[data-dna] .fld input,
+html[data-dna] .fld select{background:var(--dna-field);color:var(--dna-text);border-color:var(--dna-line-2)}
+html[data-dna] .job.sel,
+html[data-dna] .cust:hover,
+html[data-dna] .bcell:hover,
+html[data-dna] .bcell.sel{background:var(--dna-pale)}
+html[data-dna] .chip.dep{background:var(--dna-ok-bg);color:var(--dna-ok);border-color:transparent}
+html[data-dna] .toggle{background:var(--dna-toggle)}
+html[data-dna] .toast{background:var(--dna-text);color:var(--dna-bg)}
+html[data-dna] .modal{background:rgba(10,10,20,.55)}
+/* the printed receipt stays white and black on purpose (it is paper) */
+html[data-dna] .rcpt{background:#fff;color:#111}
+
+/* job card: the service picker uses var(--card), which the page never defined */
+html[data-dna] .picker,html[data-dna] .picker-cat{background:var(--dna-card)}
+html[data-dna] .picker-cat{color:var(--dna-accent)}
+html[data-dna] .svc-pick-btn{color:var(--dna-accent)}
+html[data-dna] .toast{box-shadow:var(--dna-shadow-lg)}
+
+/* ---------- Slim hub home (only used by gl-hub-dna-preview.html) ---------- */
+html[data-dna] .dna-top{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;height:56px;border-radius:var(--dna-r-pill);display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;z-index:20;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.85);box-shadow:var(--dna-shadow),inset 0 0 0 1px rgba(0,0,0,.07)}
+@media (prefers-color-scheme:dark){html[data-dna] .dna-top{background:rgba(34,34,40,.66);border-color:rgba(255,255,255,.10);box-shadow:var(--dna-shadow),inset 0 0 0 1px rgba(255,255,255,.08)}}
+html[data-dna] .dna-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+html[data-dna] .dna-mark{width:32px;height:32px;border-radius:10px;background:var(--dna-btn);color:var(--dna-btn-ink);display:grid;place-items:center;font-weight:800;font-size:16px}
+html[data-dna] .dna-chip{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:14px;background:var(--dna-accent-soft);color:var(--dna-accent);font-weight:600;font-size:14px;margin-left:auto}
+html[data-dna] .dna-avatar{width:34px;height:34px;border-radius:50%;background:#6e6e76;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;flex:none}
+html[data-dna] .dna-main{padding:92px 16px 60px}
+html[data-dna] .dna-page{max-width:640px;margin:0 auto}
+html[data-dna] .dna-page h1{font-size:28px;letter-spacing:-.02em;margin:0 0 4px;font-weight:700}
+html[data-dna] .dna-page .lede{margin:0 0 18px;color:var(--dna-text-2)}
+html[data-dna] .dna-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html[data-dna] a.tile{display:flex;flex-direction:column;gap:14px;min-height:132px;padding:18px;background:var(--dna-card);color:var(--dna-text);text-decoration:none}
+html[data-dna] a.tile .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--dna-accent-soft);color:var(--dna-accent)}
+html[data-dna] a.tile .ic svg,html[data-dna] .row .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html[data-dna] a.tile b{font-size:17px;font-weight:600;letter-spacing:-.01em;display:block}
+html[data-dna] a.tile .m{font-size:13px;color:var(--dna-text-2)}
+html[data-dna] a.tile.main,html[data-dna] a.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0}
+html[data-dna] a.tile.main{background:var(--dna-btn);color:var(--dna-btn-ink);box-shadow:0 6px 20px rgba(255,194,26,.38)}
+html[data-dna] a.tile.main .ic{background:rgba(29,29,31,.12);color:var(--dna-btn-ink)}
+html[data-dna] a.tile.main .m{color:rgba(29,29,31,.7)}
+html[data-dna] .dna-list{background:var(--dna-card);border-radius:var(--dna-r-card);box-shadow:var(--dna-shadow);overflow:hidden;margin-top:12px}
+html[data-dna] a.row{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;min-height:68px;color:var(--dna-text);text-decoration:none}
+html[data-dna] a.row .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--dna-fill);color:var(--dna-text-2)}
+html[data-dna] a.row .txt{flex:1;min-width:0}
+html[data-dna] a.row .t{font-weight:600;font-size:15px;display:block}
+html[data-dna] a.row .m{font-size:13px;color:var(--dna-text-2);display:block}
+html[data-dna] .dna-pill{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:var(--dna-r-pill);font-size:12.5px;font-weight:600;background:var(--dna-ok-bg);color:var(--dna-ok)}
+html[data-dna] .dna-foot{display:flex;justify-content:space-between;align-items:center;margin:22px 6px 0;font-size:12px;color:var(--dna-text-2)}
+html[data-dna] .dna-link{color:var(--dna-accent);font-size:14px;font-weight:500;background:none;border:0;cursor:pointer}
+html[data-dna] .dna-login{width:100%;background:var(--dna-btn);color:var(--dna-btn-ink);border:0;border-radius:var(--dna-r-pill);height:48px;font-weight:700;font-size:16px;cursor:pointer}
+@media (min-width:900px){
+  html[data-dna] .dna-tiles{grid-template-columns:repeat(4,1fr)}
+  html[data-dna] a.tile.main,html[data-dna] a.tile.wide{grid-column:auto;flex-direction:column;align-items:flex-start;min-height:132px}
+  html[data-dna] .dna-page{max-width:820px}
+}

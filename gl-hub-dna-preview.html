@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-dna>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Grandlab Hub (DNA preview)</title>
+<link rel="stylesheet" href="gl-dna.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-size:15px;line-height:1.4;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+/* login gate (same logic as the live hub, restyled) */
+.gate{position:fixed;inset:0;background:var(--dna-bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px}
+.gate.hidden{display:none}
+.gate-box{width:100%;max-width:340px;background:var(--dna-card);padding:28px 22px;box-shadow:var(--dna-shadow)}
+.gate label{display:block;font-size:12px;color:var(--dna-text-2);margin:0 0 4px 2px;font-weight:600}
+.gate input{width:100%;height:48px;padding:0 14px;font-size:16px;font-family:inherit;margin-bottom:12px;outline:none}
+.gate input:focus{border-color:var(--dna-accent)}
+.gate .err{min-height:16px;margin:0 0 8px;font-size:13px}
+.gate .gt{text-align:center;font-weight:700;font-size:22px;margin-bottom:4px}
+.gate .gs{text-align:center;color:var(--dna-text-2);font-size:13px;margin-bottom:22px}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="gl-backend-config.js"></script>
+<script src="gl-gp-read.js"></script>
+<script>/* backend switch (docs/cf-migration-gl.md): ONLY when the switch is on for module "core" (gl-backend-config.js) or this device chose ?backend=cf, load gl-cf-client.js + gl-cf-page.js. Off = nothing else happens. */
+(function(){try{var M='core',on;if(typeof GL_BACKEND_PICK==='function'){on=GL_BACKEND_PICK(M)==='cf';}else{var m=/[?&]backend=(cf|sb)(?:&|$)/.exec(location.search);if(m){if(m[1]==='cf')localStorage.setItem('gl_backend','cf');else localStorage.removeItem('gl_backend');}on=localStorage.getItem('gl_backend')==='cf';}if(on){window.GLCF_PAGE_CFG={page:'gl-hub',module:M};document.write('<script src="gl-cf-client.js"><\/script><script src="gl-cf-page.js"><\/script>');}}catch(e){}})();</script>
+<script>
+/* Show only the tiles this person is allowed to open (set in Staff Manager). */
+(function(){
+  var GP_URL='https://gpdb.grandlab.com.my';
+  var GP_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk1NTA1MzQ0LCJleHAiOjE5NTMxODUzNDR9.0bpqXnozYeGoVm7S5F7I9SGCrD6yrv25IgGG-ql7SZA';
+  var MASTER=['admin@grandpride.com'];
+  var MAP={
+    'gl-platescan.html':'platescan','gl-platescan-dna-preview.html':'platescan','gl-jobcard-dna-preview.html':'joborder','grandlab-pos-v2-dna-preview.html':'pos','gl-customers-dna-preview.html':'platescan','gl-inspect.html':'inspect','gl-qc.html':'qc','gl-qc-addon.html':'qc',
+    'gl-staff-appointment-FINAL.html':'joborder','gl-jobcard.html':'joborder',
+    'grandlab-pos-v2.html':'pos','gl-statement.html':'statement',
+    'gl-commission.html':'commission','gl-commission-centre.html':'commission','gl-sa.html':'sacomm','gl-daily.html':'daily',
+    'gl-mia.html':'mia','gl-deck.html':'mia',
+    'gl-ladder.html':'ladder','gl-academy.html':'academy',
+    'gl-marketing.html':'marketing','gl-mkt-calendar.html':'marketing','gl-ads.html':'marketing','BPVcBs1bp2YSM7ujxM8khw':'marketing',
+    'gl-coating-maintenance.html':'joborder',
+    'gl-warranty-admin.html':'joborder','gl-warranty.html':'joborder',
+    'gl-sa-quote.html':'saquote','gl-sa-admin.html':'saadmin',
+    'gl-quote.html':'glquote',
+    'gl-tower.html':'tower',
+    'gl-agents.html':'agentdesk'
+  };
+  window.addEventListener('DOMContentLoaded',function(){
+    (async function(){
+      try{
+        var gl=supabase.createClient('https://db.grandlab.com.my','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk1NTA1MzQ0LCJleHAiOjE5NTMxODUzNDR9.0bpqXnozYeGoVm7S5F7I9SGCrD6yrv25IgGG-ql7SZA',
+          {auth:{persistSession:true,autoRefreshToken:true,storageKey:'gl_auth'}});
+        var s=await gl.auth.getSession();
+        if(!s.data.session)return;
+        var email=(s.data.session.user.email||'').toLowerCase();
+        if(MASTER.indexOf(email)>=0)return;
+        var r=await GLGP.me();
+        if(r.error||!r.data)return;
+        var apps=r.data.apps;
+        if(typeof apps==='string'){try{apps=JSON.parse(apps)}catch(e){apps=[]}}
+        if(!Array.isArray(apps))return;
+        Array.prototype.forEach.call(document.querySelectorAll('a.tile,a.row'),function(a){
+          var h=a.getAttribute('href')||'', file=h.split('/').pop().split('?')[0];
+          var key=MAP[file];
+          if(key && apps.indexOf(key)<0) a.style.display='none';
+        });
+        // hide a section heading if every tile under it is hidden
+        Array.prototype.forEach.call(document.querySelectorAll('.sect'),function(sec){
+          var grid=sec.nextElementSibling;
+          if(!grid||!grid.classList.contains('grid'))return;
+          var vis=Array.prototype.filter.call(grid.querySelectorAll('a.tile'),function(a){
+            return a.style.display!=='none'; }).length;
+          if(!vis){ sec.style.display='none'; grid.style.display='none'; }
+        });
+      }catch(e){}
+    })();
+  });
+})();
+</script>
+</head>
+<body>
+
+<div id="gate" class="gate">
+  <div class="gate-box">
+    <div class="gt">Grandlab</div>
+    <div class="gs">Hub &middot; sign in</div>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" placeholder="admin@grandpride.com">
+    <label for="pass">Password</label>
+    <input id="pass" type="password" autocomplete="current-password" placeholder="Password">
+    <div class="err" id="err"></div>
+    <button class="dna-login" onclick="doLogin()">Sign in</button>
+  </div>
+</div>
+
+<header class="dna-top">
+  <div class="dna-brand"><div class="dna-mark">G</div><span>Grandlab</span></div>
+  <div class="dna-chip"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-5h16l1 5M4 9v11h16V9M9 20v-6h6v6"/></svg>Grandlab PJS 13</div>
+  <div class="dna-avatar" id="avatar">G</div>
+</header>
+
+<main class="dna-main">
+<div class="dna-page">
+  <h1 id="hello">Hello</h1>
+  <p class="lede">What do you want to do?</p>
+
+  <nav class="dna-tiles" aria-label="Hub">
+    <a class="tile main" href="gl-jobcard-dna-preview.html">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M9 4h6l1 2h3v14H5V6h3zM9 12h6M9 16h4"/></svg></span>
+      <span><b>Open job</b><span class="m">Start or continue a job card</span></span>
+    </a>
+    <a class="tile" href="gl-platescan-dna-preview.html">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16M4 16h16v3H4zM7 19v1.5M17 19v1.5M7.5 13.5h.01M16.5 13.5h.01"/></svg></span>
+      <span><b>Check car</b><span class="m">Search by plate</span></span>
+    </a>
+    <a class="tile" href="gl-customers-dna-preview.html">
+      <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span>
+      <span><b>Check customer</b><span class="m">Name, phone or plate</span></span>
+    </a>
+    <a class="tile wide" href="grandlab-pos-v2-dna-preview.html">
+      <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M7 15h3"/></svg></span>
+      <span><b>Sales / POS</b><span class="m">Take payment</span></span>
+    </a>
+  </nav>
+
+  <div class="dna-list">
+    <a class="row" href="gl-academy.html">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5zM7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/></svg></span>
+      <span class="txt"><span class="t">Staff training</span><span class="m">Lessons and tests</span></span>
+      <span class="dna-pill">Open</span>
+    </a>
+  </div>
+
+  <div class="dna-foot"><span>Grandlab Hub</span><button class="dna-link" onclick="signOut()">Sign out</button></div>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>/* backend switch: this page loads supabase-js again; only when the switch is on (gl-cf-page.js loaded) re-apply it to this copy. Off = nothing happens. */try{if(window.GLCF_PAGE)GLCF_PAGE.rewrap();}catch(e){}</script>
+<script>
+const SUPABASE_URL="https://db.grandlab.com.my";
+const SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk1NTA1MzQ0LCJleHAiOjE5NTMxODUzNDR9.0bpqXnozYeGoVm7S5F7I9SGCrD6yrv25IgGG-ql7SZA";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'gl_auth'}});
+const $=id=>document.getElementById(id);
+
+async function boot(){
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session){ $('gate').classList.add('hidden'); try{var em=(data.session.user.email||'');$('avatar').textContent=(em[0]||'G').toUpperCase();}catch(e){} }
+  else $('gate').classList.remove('hidden');
+}
+async function doLogin(){
+  const email=$('email').value.trim(), pass=$('pass').value;
+  $('err').textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email,password:pass});
+  if(error){ $('err').textContent='Login failed: '+error.message; return; }
+  $('err').textContent=''; $('gate').classList.add('hidden');
+}
+async function signOut(){ await sb.auth.signOut(); location.reload(); }
+(function(){var h=new Date().getHours();$('hello').textContent=h<12?'Good morning':(h<18?'Good afternoon':'Good evening');})();
+boot();
+</script>
+</body>
+</html>
