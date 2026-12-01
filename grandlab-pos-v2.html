@@ -89,6 +89,10 @@ button,input{font-family:inherit}
 .lineitem{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:14px}
 .lineitem .d{color:var(--ink)}
 .lineitem .p{color:var(--ink2);white-space:nowrap}
+.lx{padding:2px 0 8px;border-bottom:1px solid var(--line2)}
+.lx label{display:block;font-size:11.5px;font-weight:800;color:var(--ink2);margin:6px 0 2px}
+.lx-in{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:14px;font-family:inherit}
+.lx-in.need{border-color:#c00;background:#fff4f4}
 .section-h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);font-weight:800;margin:16px 0 9px}
 
 .adj{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:8px}
@@ -1895,6 +1899,57 @@ function recordName_(j){
   return nm || alt || plate || '';
 }
 
+/* ---------- film code (NAKA / KTN wrap) + AXFilm e-warranty details at checkout ----------
+   A NAKA or KTN wrap line needs its film code / colour (printed on the warranty certificate).
+   An AXFilm line needs the film product name + barcode number, and the sale needs the customer's email
+   (AXFilm sends its own e-warranty). Payment is refused until they are filled in. Saved in the payment's items. */
+const FILM_NOT_A_PURCHASE_=/maintenance|maintenence|balance|ala-?carte|\d+\s*x\s*times?|\btimes\b/i;
+function isWrapFilmLine_(desc){
+  const d=String(desc||'').toLowerCase();
+  if(FILM_NOT_A_PURCHASE_.test(d)) return false;
+  return /\b(naka|ktn)\b/.test(d) && /wrap/.test(d) && !/\btpu\b|ppf|remov|polish|labou?r|lining|replace/.test(d);
+}
+function isAxFilmLine_(desc){
+  const d=String(desc||'').toLowerCase();
+  if(FILM_NOT_A_PURCHASE_.test(d) || /remov|polish|labou?r/.test(d)) return false;
+  return /\bax\s?film\b/.test(d);
+}
+function hasAxFilm_(){ return !!CUR && jobServices(CUR).some(s=>isAxFilmLine_(svcDesc(s))); }
+function setLineField_(i,k,v){
+  const arr=jobServices(CUR); if(!arr[i]) return;
+  arr[i][k]=String(v||'').slice(0,80); CUR.services=arr;
+}
+function lineExtra_(s,i){
+  const d=svcDesc(s);
+  const inp=(k,ph,val)=>`<input class="lx-in" data-k="${k}" data-i="${i}" value="${esc(val||'')}" placeholder="${ph}" maxlength="80" oninput="setLineField_(${i},'${k}',this.value);this.classList.remove('need')">`;
+  if(isWrapFilmLine_(d)) return `<div class="lx"><label>Film code / colour *</label>${inp('film','e.g. PB-12 Matte Black',s.film)}</div>`;
+  if(isAxFilmLine_(d)) return `<div class="lx"><label>AXFilm product name *</label>${inp('ax_name','Film product name',s.ax_name)}<label>Barcode no. *</label>${inp('ax_code','Barcode number on the film',s.ax_code)}</div>`;
+  return '';
+}
+function axEmailBox_(){
+  if(!hasAxFilm_()) return '';
+  return `<div class="lx"><label>Customer email * (AXFilm e-warranty)</label><input class="lx-in" id="axEmail" type="email" inputmode="email" value="${esc(CUR.email||'')}" placeholder="name@example.com" maxlength="120" oninput="CUR.email=this.value.trim();this.classList.remove('need')"></div>`;
+}
+/* '' when all required details are in; else the message (and the first empty box is marked red) */
+function checkoutDetailsMissing_(){
+  if(!CUR) return '';
+  document.querySelectorAll('.lx-in.need').forEach(e=>e.classList.remove('need'));
+  const arr=jobServices(CUR), msgs=[]; let first=null;
+  const mark=(el)=>{ if(el){ el.classList.add('need'); if(!first) first=el; } };
+  arr.forEach((s,i)=>{
+    const d=svcDesc(s), box=k=>document.querySelector('.lx-in[data-i="'+i+'"][data-k="'+k+'"]');
+    if(isWrapFilmLine_(d) && !String(s.film||'').trim()){ msgs.push('Film code / colour for "'+d+'"'); mark(box('film')); }
+    if(isAxFilmLine_(d)){
+      if(!String(s.ax_name||'').trim()){ msgs.push('AXFilm product name for "'+d+'"'); mark(box('ax_name')); }
+      if(!String(s.ax_code||'').trim()){ msgs.push('AXFilm barcode number for "'+d+'"'); mark(box('ax_code')); }
+    }
+  });
+  if(hasAxFilm_() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(CUR.email||'').trim())){ msgs.push('Customer email (AXFilm e-warranty)'); mark(document.getElementById('axEmail')); }
+  if(!msgs.length) return '';
+  if(first){ try{ first.scrollIntoView({block:'center'}); first.focus(); }catch(e){} }
+  return 'Fill in before payment:\n- '+msgs.join('\n- ');
+}
+
 function renderCheckout(){
   const svc=jobServices(CUR);
   const due=netDue();
@@ -1922,8 +1977,9 @@ function renderCheckout(){
     </div>
 
     <div class="section-h">Order</div>
-    ${svc.length?svc.map((s,i)=>`<div class="lineitem"><span class="d">${esc(svcDesc(s))}${s._added?` <span style="color:var(--gold-deep);font-size:11px">+added</span>`:''}${s._bundle?` <span style="color:var(--gold-deep);font-size:11px;border:1px solid currentColor;border-radius:5px;padding:0 4px">bundle</span>`:''}</span><span class="p"><span onclick="editItemPrice(${i})" style="cursor:pointer;border-bottom:1px dashed var(--ink3)" title="Tap to edit amount">${RM(svcPrice(s))}</span> <i class="ti ti-pencil" style="cursor:pointer;color:var(--ink3);font-size:12px;margin-left:2px" onclick="editItemPrice(${i})"></i>${s._added?` <i class="ti ti-x" style="cursor:pointer;color:#c00;margin-left:6px" onclick="rmItem(${i})"></i>`:''}</span></div>`).join('')
+    ${svc.length?svc.map((s,i)=>`<div class="lineitem"><span class="d">${esc(svcDesc(s))}${s._added?` <span style="color:var(--gold-deep);font-size:11px">+added</span>`:''}${s._bundle?` <span style="color:var(--gold-deep);font-size:11px;border:1px solid currentColor;border-radius:5px;padding:0 4px">bundle</span>`:''}</span><span class="p"><span onclick="editItemPrice(${i})" style="cursor:pointer;border-bottom:1px dashed var(--ink3)" title="Tap to edit amount">${RM(svcPrice(s))}</span> <i class="ti ti-pencil" style="cursor:pointer;color:var(--ink3);font-size:12px;margin-left:2px" onclick="editItemPrice(${i})"></i>${s._added?` <i class="ti ti-x" style="cursor:pointer;color:#c00;margin-left:6px" onclick="rmItem(${i})"></i>`:''}</span></div>${lineExtra_(s,i)}`).join('')
       :`<div class="lineitem"><span class="d">Total</span><span class="p">${RM(PAY.gross)}</span></div>`}
+    ${axEmailBox_()}
     <button class="btn-mini" style="margin-top:10px" onclick="addItem()"><i class="ti ti-plus"></i> Add service / product</button>
     ${pkgCoverBreakdown_().filter(b=>b.amount>0).map(b=>`<div class="lineitem" style="margin-top:6px;color:var(--gold-deep)"><span class="d"><i class="ti ti-ticket"></i> Covered by ${esc(cleanPkgName(b.pkg.service_name))}</span><span class="p">− ${RM(b.amount)}</span></div>`).join('')}
 
@@ -2557,6 +2613,7 @@ async function saveNewCustomer(){
    After a paid checkout, scan the job's services. Any service that matches a
    warrantable product (gl_warranty_products) creates a gl_warranties record
    with the right period + expiry. Works for full-car and à la carte parts. */
+const WARR_DRAFT_BRANDS_=/^(gyeon|koch|one\+|naka|ktn)\b/i;
 let WARR_PRODUCTS=null;
 async function loadWarrantyProducts_(){
   if(WARR_PRODUCTS) return WARR_PRODUCTS;
@@ -2597,6 +2654,9 @@ async function registerWarranties_(cur, invoice){
     if(s._bundle) continue;                  // a bundle name is not a warrantable product
     const prod=matchWarrantyProduct_(desc, products);
     if(!prod) continue;                      // not a warrantable product
+    // From 1 Dec 2026 Gyeon, Koch, One+, NAKA and KTN certificates are made by the Console draft (reviewed, then Sent
+    // with the PDF). A sale on a job is left to it; a walk-in sale (no job) keeps this old direct registration.
+    if(!cur._walkin && today>='2026-12-01' && WARR_DRAFT_BRANDS_.test(prod.product_name||'')) continue;
     // avoid duplicate: same invoice + product already registered?
     const {data:dup}=await sb.from('gl_warranties').select('id')
       .eq('invoice_no',invoice).ilike('product_name',prod.product_name).limit(1);
@@ -2621,6 +2681,7 @@ async function registerWarranties_(cur, invoice){
 
 async function confirmPay(){
   if(!PAY.method) return;
+  { const _miss=checkoutDetailsMissing_(); if(_miss){ alert(_miss); return; } }   // NAKA / KTN film code, AXFilm details + email
   // resolve the method label to store (handles split + voucher)
   let methodLabel=PAY.method;
   if(PAY.method==='voucher'){ methodLabel='Voucher / Package'; }
@@ -2673,9 +2734,13 @@ async function confirmPay(){
       net_paid:net, method:methodLabel, taken_by:ME,
       attendee:CUR.attendee||null,
       sqlacc_code:CUR.sqlacc_code||null,
-      items:JSON.stringify(jobServices(CUR).map(s=>({desc:svcDesc(s),price:svcPrice(s),qty:s.qty||1,code:s.code||'',bundle:s._bundle||undefined})))
+      items:JSON.stringify(jobServices(CUR).map(s=>({desc:svcDesc(s),price:svcPrice(s),qty:s.qty||1,code:s.code||'',bundle:s._bundle||undefined,
+        film:s.film||undefined, ax_name:s.ax_name||undefined, ax_code:s.ax_code||undefined,
+        ax_email:(isAxFilmLine_(svcDesc(s))&&CUR.email)?String(CUR.email).trim().toLowerCase():undefined})))
     });
     if(payErr) throw new Error('Payment: '+payErr.message);
+    // AXFilm sale: keep the customer's email on the job too (non-fatal; it is also in the payment's items)
+    if(hasAxFilm_() && !CUR._walkin && CUR.email){ try{ await sb.from('gl_jobs').update({email:String(CUR.email).trim().toLowerCase()}).eq('id',CUR.id); }catch(e){} }
     // A membership sold over the counter must actually make them a member.
     // Non-fatal like the package creation above: the sale is already recorded,
     // but staff have to be told if the membership did not take.
