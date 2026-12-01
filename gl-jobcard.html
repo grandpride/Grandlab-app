@@ -39,6 +39,10 @@ html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSys
 .svc-row{display:flex;gap:6px;align-items:center;margin-bottom:6px;background:var(--bg);padding:8px 9px;border-radius:var(--radius-sm);border:1px solid var(--border)}
 .svc-row input{padding:7px 9px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--bg);color:var(--text);font-family:inherit;outline:none}
 .svc-code{width:46px;text-align:center;flex-shrink:0}
+.svc-film{display:none;gap:6px;align-items:center;margin:-2px 0 6px;padding:0 9px}
+.svc-film label{font-size:11px;font-weight:700;color:var(--gold);flex-shrink:0}
+.svc-film input{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--bg);color:var(--text);font-family:inherit;outline:none}
+.svc-film input.need{border-color:#dc2626}
 .svc-desc{flex:1;min-width:0}
 .svc-price{width:74px;flex-shrink:0;text-align:right}
 .x-btn{background:none;border:none;color:var(--danger-text);font-size:18px;cursor:pointer;padding:0 4px;flex-shrink:0}
@@ -952,12 +956,33 @@ function renderSvcs(){
   $('svcList').innerHTML=SVCS.map((s,i)=>`
     <div class="svc-row">
       <input class="svc-code" placeholder="#" value="${esc(s.staff||'')}" oninput="SVCS[${i}].staff=this.value">
-      <input class="svc-desc" list="svcDatalist" placeholder="Type or tap ▾ to pick" value="${esc(s.desc||'')}" oninput="SVCS[${i}].desc=this.value;svcAutoPrice(${i})">
+      <input class="svc-desc" list="svcDatalist" placeholder="Type or tap ▾ to pick" value="${esc(s.desc||'')}" oninput="SVCS[${i}].desc=this.value;svcAutoPrice(${i});svcFilmShow(${i})">
       <button class="svc-pick-btn" onclick="openSvcPicker(${i})" title="Browse services"><i class="ti ti-chevron-down"></i></button>
       ${noPrice?'':`<input class="svc-price" type="number" inputmode="decimal" placeholder="0.00" value="${s.price||''}" oninput="SVCS[${i}].price=this.value;svcTotal()">`}
       <button class="x-btn" onclick="SVCS.splice(${i},1);renderSvcs();svcTotal()">&times;</button>
-    </div>`).join('');
+    </div>
+    <div class="svc-film" id="svcFilm${i}" style="${isNakaWrap(s.desc)?'display:flex':''}"><label>Film code / colour *</label><input id="svcFilmIn${i}" placeholder="e.g. NK-123 Matte Black" maxlength="60" value="${esc(s.film||'')}" oninput="SVCS[${i}].film=this.value;this.classList.remove('need')"></div>`).join('');
   svcTotal();
+}
+/* NAKA wrap line = the brand NAKA and the word wrap (not TPU/PPF, removal, polish, labour, lining, replace; not maintenance / balance / x times). Same rule as the warranty draft on the Console.
+   Such a line needs a film code / colour: it prints on the warranty certificate as Color / Finish. */
+function isNakaWrap(desc){
+  const d=String(desc||'').toLowerCase();
+  if(/maintenance|balance|ala-?carte|\d+\s*x\s*times?|\btimes\b/.test(d)) return false;
+  return /\bnaka\b/.test(d) && /wrap/.test(d) && !/\btpu\b|ppf|remov|polish|labou?r|lining|replace/.test(d);
+}
+/* show / hide the film box while typing, without redrawing (a redraw would drop the cursor) */
+function svcFilmShow(i){ const el=$('svcFilm'+i); if(el&&SVCS[i]) el.style.display=isNakaWrap(SVCS[i].desc)?'flex':'none'; }
+/* before saving: every NAKA wrap line must have its film code / colour. Returns true when something is missing (and points at it). */
+function svcFilmMissing(){
+  for(let i=0;i<SVCS.length;i++){
+    const s=SVCS[i];
+    if(s&&s.desc&&isNakaWrap(s.desc)&&!String(s.film||'').trim()){
+      const el=$('svcFilmIn'+i); if(el){ el.classList.add('need'); el.scrollIntoView({behavior:'smooth',block:'center'}); el.focus(); }
+      return true;
+    }
+  }
+  return false;
 }
 function svcAutoPrice(i){
   // when a catalog service is picked, prefill its base_price (editable)
@@ -1485,6 +1510,7 @@ function collectJob(){
 async function saveJob(silent){
   const j=collectJob();
   if(!j.plate){ toast('Plate required'); return null; }
+  if(svcFilmMissing()){ toast('Enter the film code / colour for the NAKA wrap line'); return null; }
   // marketing: every NEW walk-in/appointment job from a NEW customer must say where they came from
   // (returning customers are counted by the Returning flag; workshop/showroom/boss by their tab; old jobs are never blocked)
   if(!(EDITING&&EDITING.id) && (CUR_TYPE==='walkin'||CUR_TYPE==='appointment') && !JC_EXISTING && !j.lead_source){
@@ -2034,7 +2060,7 @@ function buildSlip(job){
     svcRows+='<tr>'
       +'<td style="border:1px solid #000;padding:4px 6px;text-align:center;width:30px">'+(i+1)+'</td>'
       +'<td style="border:1px solid #000;padding:4px 6px;text-align:center;width:70px">'+(s.staff||'')+'</td>'
-      +'<td style="border:1px solid #000;padding:4px 6px">'+(s.desc||'')+'</td>'
+      +'<td style="border:1px solid #000;padding:4px 6px">'+(s.desc||'')+(s.film?' &ndash; '+esc(s.film):'')+'</td>'
       +'<td style="border:1px solid #000;padding:4px 6px;text-align:right;width:80px">'+(s.price?'RM '+parseFloat(s.price).toFixed(2):'RM')+'</td>'
       +'</tr>';
   }
