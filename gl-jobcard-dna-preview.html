@@ -10,7 +10,8 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);font-size:14px}
 :root{--bg:#fff;--bg2:#f5f5f5;--bg3:#efefef;--border:#e0e0e0;--border2:#ccc;--text:#111;--text2:#555;--text3:#888;--accent:#111;--accent-fg:#fff;--gold:#FACC15;--info-bg:#e8f4fd;--info-text:#1565a8;--warn-bg:#fff8e6;--warn-text:#7a4f00;--success-bg:#e8f5e9;--success-text:#256029;--danger-bg:#fdecea;--danger-text:#991b1b;--radius:10px;--radius-sm:7px}
-@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;--border:#3a3a3c;--border2:#555;--text:#f2f2f7;--text2:#aeaeb2;--text3:#8e8e93;--accent:#f2f2f7;--accent-fg:#1c1c1e;--info-bg:#0d2a45;--info-text:#7ab8f5;--warn-bg:#3a2a00;--warn-text:#f5c842;--success-bg:#0d2e12;--success-text:#5fcf75;--danger-bg:#3a0d0d;--danger-text:#f87171}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;--border:#3a3a3c;--border2:#555;--text:#f2f2f7;--text2:#aeaeb2;--text3:#8e8e93;--accent:#f2f2f7;--accent-fg:#1c1c1e;--info-bg:#0d2a45;--info-text:#7ab8f5;--warn-bg:#3a2a00;--warn-text:#f5c842;--success-bg:#0d2e12;--success-text:#5fcf75;--danger-bg:#3a0d0d;--danger-text:#f87171}}
+:root[data-theme="dark"]{--bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;--border:#3a3a3c;--border2:#555;--text:#f2f2f7;--text2:#aeaeb2;--text3:#8e8e93;--accent:#f2f2f7;--accent-fg:#1c1c1e;--info-bg:#0d2a45;--info-text:#7ab8f5;--warn-bg:#3a2a00;--warn-text:#f5c842;--success-bg:#0d2e12;--success-text:#5fcf75;--danger-bg:#3a0d0d;--danger-text:#f87171}
 .app{width:100%;max-width:680px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
 .hdr{background:var(--bg);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
 .hdr-title{font-size:15px;font-weight:700;flex:1}
@@ -132,6 +133,7 @@ html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSys
 })();
 </script>
 <link rel="stylesheet" href="gl-dna.css">
+<script src="gl-dna-theme.js"></script>
 </head>
 <body>
 <a href="https://grandpride.github.io/Grandlab-app/gl-hub.html" style="position:fixed;top:8px;left:8px;z-index:300;background:rgba(0,0,0,.65);color:#F5C518;text-decoration:none;font-size:12px;font-weight:700;padding:6px 11px;border-radius:20px;font-family:-apple-system,sans-serif;backdrop-filter:blur(4px)">← Hub</a>
