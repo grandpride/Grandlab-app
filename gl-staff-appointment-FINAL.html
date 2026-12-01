@@ -169,7 +169,7 @@
     <div class="field"><label>Remark <span style="text-transform:none;color:var(--muted);font-weight:400">optional — internal, shown on the sheet only</span></label>
       <input id="remark" type="text" placeholder="e.g. VIP customer, park in bay 2"></div>
 
-    <div class="field"><label>Cust from where <span id="retBadge" style="text-transform:none;color:var(--gold-ink);font-weight:700"></span></label>
+    <div class="field"><label>Cust from where <span id="retBadge" style="text-transform:none;color:var(--gold-ink);font-weight:700"></span><span id="leadAsk" style="text-transform:none;color:var(--gold-ink);font-weight:700"> · please pick</span></label>
       <select id="leadSource" onchange="onLeadSource()">
         <option value="">— select —</option>
         <option value="ads">FB / IG Ads</option>
@@ -178,6 +178,9 @@
         <option value="app_booking">App Booking</option>
         <option value="workshop">Workshop Lemans</option>
         <option value="showroom">Showroom Palm Motor</option>
+        <option value="google">Google search / Maps</option>
+        <option value="repeat">Repeat customer</option>
+        <option value="other">Other</option>
       </select>
     </div>
     <div class="field" id="referralWrap" style="display:none">
@@ -887,14 +890,16 @@ $('send').onclick=async()=>{const m=await copyMsg();if(!m)return;
 $('clear').onclick=()=>{document.querySelectorAll('input').forEach(i=>i.value="");$('svc').selectedIndex=0;selectedServiceObj=null;
   EXTRA_SVCS=[];renderSvcList();
   $('lookup').className='lookup';foundProfile=null;profileCars=[];selectedSlot=null;$('carEntry').style.display='flex';
-  IS_EXISTING=false;REFERRER=null;if($('leadSource'))$('leadSource').value='';if($('referralWrap'))$('referralWrap').style.display='none';if($('refFound'))$('refFound').textContent='';if($('retBadge'))$('retBadge').textContent='';
+  IS_EXISTING=false;REFERRER=null;if($('leadSource'))$('leadSource').value='';if($('referralWrap'))$('referralWrap').style.display='none';if($('refFound'))$('refFound').textContent='';window._leadNudged=false;if($('retBadge'))$('retBadge').textContent='';
   CAR_PACKAGES=[];renderPkgChips();
-  $('slots').innerHTML='<div style="grid-column:1/-1;color:var(--muted);font-size:13px">Pick a date to see slots…</div>';build();};
+  $('slots').innerHTML='<div style="grid-column:1/-1;color:var(--muted);font-size:13px">Pick a date to see slots…</div>';leadAskRefresh();build();};
 
 $('save').onclick=async()=>{
   if(!connected)return toast('Connect Supabase first',true);
   if(!$('date').value)return toast('Date required',true);
   if(!serviceName())return toast('Select a service',true);
+  // soft reminder, never blocks: first tap on Save with "Cust from where" empty (new customer) asks to pick it; tapping Save again saves as before
+  if(!$('leadSource').value && !IS_EXISTING && !window._leadNudged){window._leadNudged=true;leadAskRefresh();try{$('leadSource').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}return toast('Pick "Cust from where" first, or tap Save again to skip',true);}
   const phone=normPhone($('contact').value);
   const timeLabel=$('time').value.trim();
   // build scheduled_at from date + selected slot (default 09:00 if custom text)
@@ -976,7 +981,7 @@ $('save').onclick=async()=>{
       window._bookingFromPending=null;
       loadPending();
     }
-    toast('Booking saved ✓'); loadSlots();
+    window._leadNudged=false; toast('Booking saved ✓'); loadSlots();
   }catch(e){ toast('Save failed: '+(e.message||e),true); }
 };
 function slotToTime(label){
@@ -989,9 +994,18 @@ function slotToTime(label){
 function markReturning(){
   const b=$('retBadge'); if(!b) return;
   b.textContent = IS_EXISTING ? '· ✓ Returning customer' : '';
+  leadAskRefresh();
 }
 /* show the referrer phone box only when "Referral" is chosen */
+/* gold "please pick" hint + gold border while "Cust from where" is empty for a new customer. Looks only, never blocks. */
+function leadAskRefresh(){
+  const sel=$('leadSource'),h=$('leadAsk'); if(!sel||!h) return;
+  const need=!sel.value && !IS_EXISTING;
+  h.style.display=need?'':'none';
+  sel.style.borderColor=need?'var(--gold-ink)':'';
+}
 function onLeadSource(){
+  window._leadNudged=false; leadAskRefresh();
   const v=$('leadSource').value;
   $('referralWrap').style.display = v==='referral' ? 'block' : 'none';
   if(v!=='referral'){ REFERRER=null; $('refFound').textContent=''; $('refPhone').value=''; }
@@ -1047,6 +1061,7 @@ document.addEventListener('input',function(e){
   const s=el.selectionStart, en=el.selectionEnd, up=el.value.toUpperCase();
   if(el.value!==up){ el.value=up; try{el.setSelectionRange(s,en);}catch(_){} }
 },true);
+leadAskRefresh();
 </script>
 </body>
 </html>
