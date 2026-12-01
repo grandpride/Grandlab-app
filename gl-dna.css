@@ -54,7 +54,7 @@ html[data-dna]{
 
 /* ---------- Layer 1: tokens (dark, follows the phone) ---------- */
 @media (prefers-color-scheme:dark){
-  html[data-dna]{
+  html[data-dna]:not([data-theme="light"]){
     --dna-bg:#0d0d10; --dna-card:#1c1c21; --dna-text:#f5f5f7; --dna-text-2:#a1a1aa; --dna-text-3:#8a8a94; --dna-text-3-pg:#8a8a94;
     --dna-line:rgba(255,255,255,.09); --dna-line-2:rgba(255,255,255,.18); --dna-fill:#2a2a31; --dna-fill-2:#23232a;
     --dna-accent:#ffd04d; --dna-accent-soft:rgba(255,194,26,.16);
@@ -67,6 +67,21 @@ html[data-dna]{
     --dna-pale:rgba(255,194,26,.12); --dna-field:#23232a; --dna-toggle:#3a3a42;
   }
 }
+/* forced dark from the switch (same tokens as above) */
+html[data-dna][data-theme="dark"]{
+    --dna-bg:#0d0d10; --dna-card:#1c1c21; --dna-text:#f5f5f7; --dna-text-2:#a1a1aa; --dna-text-3:#8a8a94; --dna-text-3-pg:#8a8a94;
+    --dna-line:rgba(255,255,255,.09); --dna-line-2:rgba(255,255,255,.18); --dna-fill:#2a2a31; --dna-fill-2:#23232a;
+    --dna-accent:#ffd04d; --dna-accent-soft:rgba(255,194,26,.16);
+    --dna-ok:#6fd28f; --dna-ok-bg:rgba(60,170,100,.18); --dna-warn:#f0b062; --dna-warn-bg:rgba(240,176,98,.16);
+    --dna-bad:#ff8a82; --dna-bad-bg:rgba(255,138,130,.16); --dna-info:#8ab4ff; --dna-info-bg:rgba(100,150,255,.16);
+    --dna-shadow:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);
+    --dna-shadow-lg:0 8px 30px rgba(0,0,0,.5);
+    --sel:rgba(255,194,26,.16); --head:#2a2a31;
+    --accent-fg:#1c1c21; --line2:rgba(255,255,255,.07); --blue:#2f6fe0;
+    --dna-pale:rgba(255,194,26,.12); --dna-field:#23232a; --dna-toggle:#3a3a42;
+}
+html[data-dna][data-theme="light"]{color-scheme:light}
+html[data-dna][data-theme="dark"]{color-scheme:dark}
 
 /* ---------- Layer 2: shapes ---------- */
 html[data-dna],html[data-dna] body{font-family:var(--dna-font);-webkit-font-smoothing:antialiased}
@@ -124,7 +139,8 @@ html[data-dna] .toast{box-shadow:var(--dna-shadow-lg)}
 
 /* ---------- Slim hub home (only used by gl-hub-dna-preview.html) ---------- */
 html[data-dna] .dna-top{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;height:56px;border-radius:var(--dna-r-pill);display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;z-index:20;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.85);box-shadow:var(--dna-shadow),inset 0 0 0 1px rgba(0,0,0,.07)}
-@media (prefers-color-scheme:dark){html[data-dna] .dna-top{background:rgba(34,34,40,.66);border-color:rgba(255,255,255,.10);box-shadow:var(--dna-shadow),inset 0 0 0 1px rgba(255,255,255,.08)}}
+@media (prefers-color-scheme:dark){html[data-dna]:not([data-theme="light"]) .dna-top{background:rgba(34,34,40,.66);border-color:rgba(255,255,255,.10);box-shadow:var(--dna-shadow),inset 0 0 0 1px rgba(255,255,255,.08)}}
+html[data-dna][data-theme="dark"] .dna-top{background:rgba(34,34,40,.66);border-color:rgba(255,255,255,.10);box-shadow:var(--dna-shadow),inset 0 0 0 1px rgba(255,255,255,.08)}
 html[data-dna] .dna-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
 html[data-dna] .dna-mark{width:32px;height:32px;border-radius:10px;background:var(--dna-btn);color:var(--dna-btn-ink);display:grid;place-items:center;font-weight:800;font-size:16px}
 html[data-dna] .dna-chip{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:14px;background:var(--dna-accent-soft);color:var(--dna-accent);font-weight:600;font-size:14px;margin-left:auto}
@@ -158,3 +174,8 @@ html[data-dna] .dna-login{width:100%;background:var(--dna-btn);color:var(--dna-b
   html[data-dna] a.tile.main,html[data-dna] a.tile.wide{grid-column:auto;flex-direction:column;align-items:flex-start;min-height:132px}
   html[data-dna] .dna-page{max-width:820px}
 }
+
+/* ---------- Light / dark switch (gl-dna-theme.js). Small round button, bottom left. Auto = follow the phone. ---------- */
+.dna-theme-btn{position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;min-width:44px;height:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(128,128,128,.35);background:rgba(120,120,128,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}
+.dna-theme-btn:active{transform:scale(.96)}
+@media print{.dna-theme-btn{display:none}}
