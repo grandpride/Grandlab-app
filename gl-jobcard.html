@@ -964,12 +964,12 @@ function renderSvcs(){
     <div class="svc-film" id="svcFilm${i}" style="${isNakaWrap(s.desc)?'display:flex':''}"><label>Film code / colour *</label><input id="svcFilmIn${i}" placeholder="e.g. NK-123 Matte Black" maxlength="60" value="${esc(s.film||'')}" oninput="SVCS[${i}].film=this.value;this.classList.remove('need')"></div>`).join('');
   svcTotal();
 }
-/* NAKA wrap line = the brand NAKA and the word wrap (not TPU/PPF, removal, polish, labour, lining, replace; not maintenance / balance / x times). Same rule as the warranty draft on the Console.
-   Such a line needs a film code / colour: it prints on the warranty certificate as Color / Finish. */
+/* NAKA or KTN wrap line = the brand (NAKA or KTN) and the word wrap (not TPU/PPF, removal, polish, labour, lining, replace; not maintenance / balance / x times). Same rule as the warranty draft on the Console.
+   Such a line needs a film code / colour: it prints on the warranty certificate as Color / Finish (NAKA) and is kept on the job for KTN. */
 function isNakaWrap(desc){
   const d=String(desc||'').toLowerCase();
   if(/maintenance|balance|ala-?carte|\d+\s*x\s*times?|\btimes\b/.test(d)) return false;
-  return /\bnaka\b/.test(d) && /wrap/.test(d) && !/\btpu\b|ppf|remov|polish|labou?r|lining|replace/.test(d);
+  return /\b(naka|ktn)\b/.test(d) && /wrap/.test(d) && !/\btpu\b|ppf|remov|polish|labou?r|lining|replace/.test(d);
 }
 /* show / hide the film box while typing, without redrawing (a redraw would drop the cursor) */
 function svcFilmShow(i){ const el=$('svcFilm'+i); if(el&&SVCS[i]) el.style.display=isNakaWrap(SVCS[i].desc)?'flex':'none'; }
@@ -1510,7 +1510,7 @@ function collectJob(){
 async function saveJob(silent){
   const j=collectJob();
   if(!j.plate){ toast('Plate required'); return null; }
-  if(svcFilmMissing()){ toast('Enter the film code / colour for the NAKA wrap line'); return null; }
+  if(svcFilmMissing()){ toast('Enter the film code / colour for the NAKA / KTN wrap line'); return null; }
   // marketing: every NEW walk-in/appointment job from a NEW customer must say where they came from
   // (returning customers are counted by the Returning flag; workshop/showroom/boss by their tab; old jobs are never blocked)
   if(!(EDITING&&EDITING.id) && (CUR_TYPE==='walkin'||CUR_TYPE==='appointment') && !JC_EXISTING && !j.lead_source){
