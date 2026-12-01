@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-dna>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -39,8 +39,10 @@ html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSys
 .gate input{width:100%;background:#1e1e1a;border:1px solid var(--border);border-radius:12px;color:#fff;padding:13px 14px;font-size:15px;font-family:inherit;margin-bottom:12px;outline:none}
 .gate input:focus{border-color:var(--gold-ink)}
 .gate button{width:100%;background:var(--gold);color:#080808;border:none;border-radius:12px;padding:14px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}
-.err{color:#111111;font-size:12px;min-height:16px;margin-bottom:6px}
+.err{color:var(--text);font-size:12px;min-height:16px;margin-bottom:6px}
 </style>
+<link rel="stylesheet" href="gl-dna.css">
+<script src="gl-dna-theme.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="gl-backend-config.js"></script>
