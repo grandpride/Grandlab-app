@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-dna>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -60,13 +60,13 @@ button,input{font-family:inherit}
 .job{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-bottom:10px;cursor:pointer;transition:.12s;box-shadow:var(--shadow)}
 .job:active{transform:scale(.995)}
 .job:hover{border-color:var(--gold);box-shadow:0 4px 14px rgba(245,197,24,.18)}
-.job.sel{border-color:var(--gold);background:#fffdf2}
+.job.sel{border-color:var(--gold);background:var(--dna-pale,#fffdf2)}
 .job-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .job-name{font-weight:800;font-size:15.5px}
 .job-meta{font-size:12.5px;color:var(--ink2);margin-top:3px}
 .job-total{font-weight:900;font-size:18px;color:var(--ink);white-space:nowrap}
 .chip{display:inline-block;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em;background:var(--surface2);color:var(--ink2);margin-left:6px;border:1px solid var(--line)}
-.chip.dep{background:#eafaf0;color:var(--green);border-color:#c9eed5}
+.chip.dep{background:var(--dna-ok-bg,#eafaf0);color:var(--green);border-color:var(--dna-ok-bg,#c9eed5)}
 
 .empty{text-align:center;padding:40px 18px;color:var(--ink3)}
 .empty .big{font-size:40px;margin-bottom:10px}
@@ -95,7 +95,7 @@ button,input{font-family:inherit}
 .adj .lab{font-size:13px;display:flex;align-items:center;gap:8px}
 .adj .lab i{color:var(--gold-deep);font-size:17px}
 .adj .ctrl{display:flex;align-items:center;gap:8px}
-.adj input{width:96px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 9px;font-size:14px;text-align:right;outline:none}
+.adj input{width:96px;background:var(--dna-field,#fff);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 9px;font-size:14px;text-align:right;outline:none}
 .adj input:focus{border-color:var(--gold)}
 .adj .val{font-size:13px;font-weight:700;color:var(--red)}
 .toggle{width:44px;height:26px;border-radius:20px;background:#d6d9df;border:none;position:relative;cursor:pointer;flex-shrink:0;transition:.15s}
@@ -125,9 +125,9 @@ button,input{font-family:inherit}
 .method .mi{font-size:19px;display:block;margin-bottom:4px}
 .splitbox{background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:12px;margin-top:10px;display:flex;flex-direction:column;gap:9px}
 .split-row{display:flex;gap:9px}
-.split-sel{flex:1.2;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:10px;font-family:inherit;font-size:13px;font-weight:600;outline:none}
+.split-sel{flex:1.2;background:var(--dna-field,#fff);border:1px solid var(--line2);border-radius:9px;padding:10px;font-family:inherit;font-size:13px;font-weight:600;outline:none}
 .split-sel:focus{border-color:var(--gold)}
-.split-amt{flex:1;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:10px;font-family:inherit;font-size:14px;font-weight:700;text-align:right;outline:none}
+.split-amt{flex:1;background:var(--dna-field,#fff);border:1px solid var(--line2);border-radius:9px;padding:10px;font-family:inherit;font-size:14px;font-weight:700;text-align:right;outline:none}
 .split-amt:focus{border-color:var(--gold)}
 .split-amt:disabled{background:var(--surface2);color:var(--ink2)}
 .split-note{font-size:12px;font-weight:600;text-align:center;min-height:16px}
@@ -145,7 +145,7 @@ button,input{font-family:inherit}
 .sqlrow-amt{font-weight:800;color:var(--gold-deep)}
 .sqlrow-meta{font-size:11.5px;color:var(--ink3);margin:3px 0 9px}
 .sqlrow-in{display:flex;gap:7px}
-.sqlrow-in input{flex:1;min-width:0;background:#fff;border:1px solid var(--line2);border-radius:8px;padding:9px;font-family:inherit;font-size:13px;outline:none}
+.sqlrow-in input{flex:1;min-width:0;background:var(--dna-field,#fff);border:1px solid var(--line2);border-radius:8px;padding:9px;font-family:inherit;font-size:13px;outline:none}
 .sqlrow-in input:focus{border-color:var(--gold)}
 .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .dash-card{background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:16px;text-align:center}
@@ -187,7 +187,7 @@ button,input{font-family:inherit}
 /* fields */
 .fld{margin-bottom:11px}
 .fld label{display:block;font-size:11px;color:var(--ink2);margin-bottom:4px;font-weight:700}
-.fld input,.fld select{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 13px;font-size:14px;outline:none}
+.fld input,.fld select{width:100%;background:var(--dna-field,#fff);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 13px;font-size:14px;outline:none}
 .fld input:focus,.fld select:focus{border-color:var(--gold)}
 
 /* ---------- modal ---------- */
@@ -221,7 +221,7 @@ button,input{font-family:inherit}
 
 /* customer search results */
 .cust{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;cursor:pointer}
-.cust:hover{border-color:var(--gold);background:#fffdf2}
+.cust:hover{border-color:var(--gold);background:var(--dna-pale,#fffdf2)}
 .cust .nm{font-weight:700;font-size:14px}
 .cust .mt{font-size:12px;color:var(--ink2);margin-top:1px}
 .cust .src{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
@@ -230,8 +230,8 @@ button,input{font-family:inherit}
 .bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-height:300px;overflow-y:auto;padding:2px}
 @media(min-width:880px){ .bgrid{grid-template-columns:repeat(4,1fr)} }
 .bcell{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:6px;min-height:74px;justify-content:center}
-.bcell:hover{border-color:var(--gold);background:#fffdf2}
-.bcell.sel{border-color:var(--gold);background:#fffdf2}
+.bcell:hover{border-color:var(--gold);background:var(--dna-pale,#fffdf2)}
+.bcell.sel{border-color:var(--gold);background:var(--dna-pale,#fffdf2)}
 .bcell img{height:30px;width:auto;max-width:54px;object-fit:contain}
 .bcell .bn{font-size:11px;font-weight:700;color:var(--ink2)}
 
@@ -247,7 +247,7 @@ button,input{font-family:inherit}
 .gate .brand{font-size:26px;text-align:center;display:block;margin-bottom:4px}
 .gate .pos{display:block;text-align:center;margin:0 0 22px}
 .gate label{display:block;font-size:11px;color:var(--ink2);margin-bottom:4px;font-weight:700}
-.gate input{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:13px 14px;font-size:15px;margin-bottom:12px;outline:none}
+.gate input{width:100%;background:var(--dna-field,#fff);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:13px 14px;font-size:15px;margin-bottom:12px;outline:none}
 .gate input:focus{border-color:var(--gold)}
 .gate button{width:100%;background:var(--gold);color:var(--ink-on-gold);border:none;border-radius:12px;padding:14px;font-weight:800;font-size:15px;cursor:pointer}
 .err{color:var(--red);font-size:12px;min-height:16px;margin-bottom:6px}
@@ -306,6 +306,8 @@ button,input{font-family:inherit}
   @page{size:A4;margin:12mm}
 }
 </style>
+<link rel="stylesheet" href="gl-dna.css">
+<script src="gl-dna-theme.js"></script>
 </head>
 <body>
 
