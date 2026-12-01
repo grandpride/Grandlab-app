@@ -1349,10 +1349,10 @@ const STYLE_DEFAULTS = {
   memSubscribeBtn:"Subscribe Now",
   memCard1:null, memCard2:null, memCard3:null, memCard4:null, memCard5:null,
   memBenefits1:"Standard pricing on all services",
-  memBenefits2:"5% off services\\nPriority booking",
+  memBenefits2:"RM1,800 store credit\\n20% rebate on GrandLab services\\n15% rebate on GrandLab products\\n2% rebate on Grandpride services\\nComplimentary 2x Bathe Essence\\nComplimentary 2x Disinfection\\nBirthday: free 3 Step Body Polish (worth RM300)\\nUp to 2 cars\\nValid 1 year · min reload RM1,800\\nRedemption from 1 week after joining",
   memBenefits3:"10% off services\\nFree monthly wash\\nPriority booking",
-  memBenefits4:"15% off services\\n2 free washes monthly\\nWallet credit RM100",
-  memBenefits5:"20% off all services\\nUnlimited washes\\nWallet credit RM200\\nVIP support",
+  memBenefits4:"RM5,000 store credit\\n30% rebate on GrandLab services\\n20% rebate on GrandLab products\\n5% rebate on Grandpride services\\nComplimentary 2x Bathe Essence\\nComplimentary 6x Disinfection\\nBirthday: free 3 Step Body Polish (worth RM300)\\nFree plate change, once\\nUp to 3 cars\\nValid 1 year · min reload RM3,000\\nRedemption from 2 weeks after joining",
+  memBenefits5:"RM15,000 store credit\\n50% rebate on GrandLab services\\n30% rebate on GrandLab products\\n10% rebate on Grandpride services\\nComplimentary 10x Bathe Essence\\nComplimentary 20x Disinfection\\nPriority express lane and lounge access\\nConcierge service available\\nPick up & return service\\nBirthday: free 5 Step Body Polish (worth RM500), or 2x Grand Signature Wash (worth RM200)\\nBirthday: 2x Cancoat Coating Maintenance (worth RM300)\\nFree plate change, once\\nUp to 10 cars\\nValid 3 years · min reload RM5,000\\nRedemption from 1 month after joining",
   // Daily check-in
   checkinTitle:"Daily Check-in", checkinDay7Reward:"Mystery Gift",
   checkinBtn:"Check-in", checkinShow:true,
@@ -3622,7 +3622,7 @@ async function openReferralPage(){
       </div>
 
       <div class="ref-earn-t">Earn a free car wash</div>
-      ${Number(STYLE.referralPoints)>0?`<div class="ref-check on"><span class="ref-tick">🪙</span> Get ${STYLE.referralPoints} ${esc(STYLE.coinName||'G Coin')} for each friend who signs up</div>`:''}
+      ${(REFERRAL.enabled===true && (Number(REFERRAL.referrer)>0||Number(STYLE.referralPoints)>0))?`<div class="ref-check on"><span class="ref-tick">🪙</span> Get ${Number(REFERRAL.referrer)>0?REFERRAL.referrer:STYLE.referralPoints} ${esc(STYLE.coinName||'G Coin')} for each friend who signs up</div>`:''}
       <div class="ref-check ${tierOk?'on':''}"><span class="ref-tick">${tierOk?'✓':'○'}</span> Subscribe to at least Bronze member</div>
       <div class="ref-check ${washOk?'on':''}"><span class="ref-tick">${washOk?'✓':'○'}</span> Complete a car wash at any outlet</div>
 
@@ -5776,7 +5776,7 @@ async function renderRewards(){
         <div class="earn-title">How to earn ${esc(STYLE.coinName||'G Coin')}</div>
         <div class="earn-row"><span class="earn-ic">🎉</span> Join membership</div>
         <div class="earn-row"><span class="earn-ic">🚗</span> Every service at our outlet</div>
-        <div class="earn-row"><span class="earn-ic">👥</span> Refer friends</div>
+        ${REFERRAL.enabled===true?'<div class="earn-row"><span class="earn-ic">👥</span> Refer friends</div>':''}
         <div class="earn-row"><span class="earn-ic">📅</span> Daily check-in</div>
         <div class="earn-row"><span class="earn-ic">🎡</span> Free spin every 2 weeks</div>
       </div>
