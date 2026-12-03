@@ -18,7 +18,7 @@
     try { if (ls && ls.getItem('gl_notrack') === '1') return; } catch (e) {}
     /* STAGED ROLLOUT: while TA_ON_FOR_EVERYONE is false it only runs on a device that opened the app once with ?ta=on (remembered; ?ta=off forgets it).
        When the test looks right, change false to true (one word) and it runs for every customer. */
-    var TA_ON_FOR_EVERYONE = false;
+    var TA_ON_FOR_EVERYONE = true;
     if (!TA_ON_FOR_EVERYONE) {
       try {
         var mq = /[?&]ta=(on|off)(?:&|$)/.exec((w.location && w.location.search) || '');
