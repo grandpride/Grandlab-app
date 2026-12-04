@@ -66,7 +66,7 @@
     var HOST_OK = /(^|\.)grandlab\.com\.my$|(^|\.)grandpride\.com\.my$|^gl-api\.[a-z0-9\-]+\.workers\.dev$|\.supabase\.co$/i;
 
     /* ---------- queue + send ---------- */
-    var q = [], timer = 0, caps = { err: 0, api: 0, slow: 0, con: 0 }, seenErr = {}, curScreen = '-', lastScreenAt = 0, lastScreenName = '', opened = false;
+    var q = [], timer = 0, caps = { err: 0, api: 0, slow: 0, con: 0, auth: 0 }, seenErr = {}, curScreen = '-', lastScreenAt = 0, lastScreenName = '', opened = false;
     function push(e) {
       try {
         if (q.length >= 60) return;
@@ -143,13 +143,17 @@
                 try { if (/\/db$/.test(path) && init && typeof init.body === 'string') { var bj = JSON.parse(init.body); if (bj && /^[a-z0-9_]{1,40}$/.test(bj.table || '') && /^[a-z_]{1,12}$/.test(bj.op || '')) path += '/' + bj.table + '/' + bj.op; } } catch (e) {}
                 return method + ' ' + path;
               };
+              var authKind = '';   // Build 117: sign-in steps (which step happened + the HTTP status; never the phone number or the code). A wrong code (4xx) is a step, not a fault.
+              try { if (/\/phone-number\/send-otp(\?|$)/.test(u) || /\/auth\/v1\/otp(\?|$)/.test(u)) authKind = 'send'; else if (/\/phone-number\/verify(\?|$)/.test(u) || /\/auth\/v1\/verify(\?|$)/.test(u)) authKind = 'verify'; } catch (e) {}
               p.then(function (r) {
                 try {
                   var ms = Math.round(now() - st);
-                  if (r && r.status >= 400 && caps.api < 12) { caps.api++; push({ t: 'api', p: curScreen, a: keyFor(), c: r.status, n: ms }); }
+                  if (authKind && caps.auth < 10) { caps.auth++; var okA = !!(r && r.status >= 200 && r.status < 300); push({ t: 'auth', p: curScreen, a: authKind === 'send' ? (okA ? 'otp_sent' : 'otp_send_fail') : (okA ? 'otp_ok' : 'otp_fail'), c: r ? r.status : 0 }); }
+                  if (r && r.status >= 400 && caps.api < 12 && !(authKind === 'verify' && r.status < 500)) { caps.api++; push({ t: 'api', p: curScreen, a: keyFor(), c: r.status, n: ms }); }
                   else if (ms > 6000 && caps.slow < 5) { caps.slow++; push({ t: 'slow', p: curScreen, a: 'api ' + keyFor(), n: ms }); }
                 } catch (x) {}
               }, function () {
+                try { if (authKind && caps.auth < 10) { caps.auth++; push({ t: 'auth', p: curScreen, a: authKind === 'send' ? 'otp_send_fail' : 'otp_fail', c: 0 }); } } catch (x) {}
                 try { if (caps.api < 12) { caps.api++; push({ t: 'api', p: curScreen, a: keyFor(), c: 0, n: Math.round(now() - st) }); } } catch (x) {}
               });
             }
@@ -161,7 +165,7 @@
     }
 
     /* ---------- screens: wrap the app's own functions (they are always called through unchanged) ---------- */
-    var NAMES = ['openOutletList', 'openOutletDetail', 'openAddVehicle', 'openMyVehicles', 'openCarDetail', 'openPkgHistory', 'openMembership', 'openNotifications', 'openReferralPage',
+    var NAMES = ['enterGuest', 'openOutletList', 'openOutletDetail', 'openAddVehicle', 'openMyVehicles', 'openCarDetail', 'openPkgHistory', 'openMembership', 'openNotifications', 'openReferralPage',
       'openWarranty', 'openGLWarranty', 'openMysteryBox', 'openCategory', 'openBrand', 'openFlash', 'openService', 'openDateSheet', 'openPaymentSheet', 'openBooking', 'openTopUp', 'openGiftCard',
       'openSpinTasks', 'openAppSpin', 'openFreeSvc', 'openRewardsList', 'openCoinHistory', 'openRedemptionHistory', 'openVouchers', 'openSettings', 'openFeedback', 'openSupport', 'openPolicies',
       'openAbout', 'openEditProfile', 'openMaintenance', 'renderProfileSetup', 'showStep', 'showInstallSheet', 'openAuth', 'openReferral'];
