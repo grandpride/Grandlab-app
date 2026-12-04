@@ -1158,6 +1158,16 @@ const IS_LIVE = true;
 // Set to true once OTP (WhatsApp/SMS) is connected & working.
 // While false: the Sign in button is hidden, everyone uses guest mode.
 const OTP_READY = true;
+// Build 118: guest mode. false = the Welcome screen has only "Sign up / Sign in" (no way into the app without a phone number).
+// PREVIEW: open the app once with ?guest=off on a device to try it with the guest button hidden (remembered on that device; ?guest=on forgets it).
+// GO LIVE: change GUEST_ENABLED_DEFAULT from true to false (one word). To bring the button back for everyone, change it back.
+const GUEST_ENABLED_DEFAULT = true;
+let GUEST_ENABLED = GUEST_ENABLED_DEFAULT;
+try{
+  const gm=/[?&]guest=(on|off)(?:&|$)/.exec(location.search||'');
+  if(gm){ if(gm[1]==='off') localStorage.setItem('gl_guest_off','1'); else localStorage.removeItem('gl_guest_off'); }
+  if(localStorage.getItem('gl_guest_off')==='1') GUEST_ENABLED=false;
+}catch(e){}
 // TEMP preview mode: when true, app skips onboarding/welcome and opens
 // straight to the main Home page as a guest (for previewing the UI).
 // Set back to false to restore the normal onboarding → welcome flow.
@@ -2239,11 +2249,11 @@ function welcomeScreen(){
     <div class="wel-mark">${showLogo?(STYLE.logoUrl?`<img class="wel-logo" src="${STYLE.logoUrl}" alt="Grandlab">`:SPARTAN):''}</div>
     <div class="wel-actions">
       ${OTP_READY?`<button class="btn btn-primary" data-act="login">${STYLE.welLogin||'Sign up / Sign in'}</button>`:''}
-      <button class="btn ${OTP_READY?'btn-ghost':'btn-primary'}" data-act="guest">${STYLE.welGuest||'Welcome'}</button>
+      ${(GUEST_ENABLED||!OTP_READY)?`<button class="btn ${OTP_READY?'btn-ghost':'btn-primary'}" data-act="guest">${STYLE.welGuest||'Welcome'}</button>`:''}
       ${!OTP_READY?`<div data-act="testlogin" style="text-align:center;margin-top:14px;font-size:12px;color:var(--muted);cursor:pointer">🔧 Test login</div>`:''}
     </div>`;
   const lg=el.querySelector('[data-act="login"]'); if(lg) lg.onclick=()=>openAuth(false);
-  el.querySelector('[data-act="guest"]').onclick=()=>enterGuest();
+  const gb=el.querySelector('[data-act="guest"]'); if(gb) gb.onclick=()=>enterGuest();
   const tl=el.querySelector('[data-act="testlogin"]');
   if(tl) tl.onclick=()=>{
     const email=prompt("Test email:","jimmykuek94@gmail.com");
