@@ -1161,7 +1161,7 @@ const OTP_READY = true;
 // Build 118: guest mode. false = the Welcome screen has only "Sign up / Sign in" (no way into the app without a phone number).
 // PREVIEW: open the app once with ?guest=off on a device to try it with the guest button hidden (remembered on that device; ?guest=on forgets it).
 // GO LIVE: change GUEST_ENABLED_DEFAULT from true to false (one word). To bring the button back for everyone, change it back.
-const GUEST_ENABLED_DEFAULT = true;
+const GUEST_ENABLED_DEFAULT = false;
 let GUEST_ENABLED = GUEST_ENABLED_DEFAULT;
 try{
   const gm=/[?&]guest=(on|off)(?:&|$)/.exec(location.search||'');
