@@ -29,7 +29,7 @@
 (function (g) {
   'use strict';
 
-  var DEFAULT_API = 'https://gl-api.jimmykuek94.workers.dev';
+  var DEFAULT_API = 'https://api.grandlab.com.my';   // our own address (shop networks blocked workers.dev); the old gl-api.jimmykuek94.workers.dev still works: set localStorage gl_api_base to it to go back
   var SWITCH_KEY = 'gl_backend';
   var API_KEY = 'gl_api_base';          // optional override, e.g. http://localhost:8787 for testing
   var UNSUPPORTED_CODE = 'CF_UNSUPPORTED';
