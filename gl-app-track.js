@@ -31,7 +31,7 @@
     if (!testing && (host === 'localhost' || host === '127.0.0.1' || host === '')) return;
     w.__glTa = 1;
 
-    var URL_TA = w.GL_TA_URL || 'https://gl-api.jimmykuek94.workers.dev/gl/public/ta';
+    var URL_TA = w.GL_TA_URL || 'https://api.grandlab.com.my/gl/public/ta';
     var origFetch = typeof w.fetch === 'function' ? w.fetch.bind(w) : null;     // used only for our own sends
     var t0 = 0; try { t0 = performance.now(); } catch (e) {}
     var now = function () { try { return performance.now(); } catch (e) { return Date.now(); } };

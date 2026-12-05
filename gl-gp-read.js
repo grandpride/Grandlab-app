@@ -13,7 +13,7 @@
    To flip: change the one word below and push this file. */
 (function (g) {
   var GUARD_FAIL_OPEN = true;                                      // <<< the switch described above
-  var API = 'https://gl-api.jimmykuek94.workers.dev';              // same default as gl-cf-client.js; override: localStorage gl_api_base
+  var API = 'https://api.grandlab.com.my';              // same default as gl-cf-client.js; override: localStorage gl_api_base
   var TIMEOUT_MS = 8000;                                           // a hung server must not hang the page
 
   function base() { try { return (g.localStorage.getItem('gl_api_base') || API).replace(/\/+$/, ''); } catch (e) { return API; } }
