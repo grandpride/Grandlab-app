@@ -1111,6 +1111,23 @@
   .mem-benefit{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;}
   .mem-tick{color:var(--yellow);font-weight:800;}
 
+  /* Build 119: subscription plans screen */
+  .pl-lede{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 14px;line-height:1.5;}
+  .pl-card{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;}
+  .pl-card.pop{border-color:var(--yellow);}
+  .pl-tag{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);text-align:center;}
+  .pl-name{font-size:24px;font-weight:800;text-align:center;margin-top:4px;}
+  .pl-price{text-align:center;margin-top:10px;font-size:34px;font-weight:800;color:var(--yellow);}
+  .pl-price small{font-size:14px;font-weight:600;color:var(--muted);}
+  .pl-sub{text-align:center;font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .pl-worth{text-align:center;font-size:13px;color:var(--yellow);margin-top:14px;padding-top:14px;border-top:1px solid var(--line);}
+  .pl-gift{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--gold-line-soft);font-size:13.5px;line-height:1.45;}
+  .pl-gift b{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--yellow);margin-bottom:2px;}
+  .pl-more{margin-top:14px;font-size:13px;color:var(--muted);}
+  .pl-more summary{cursor:pointer;font-weight:700;color:var(--text);padding:6px 0;}
+  .pl-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .pl-row span{color:var(--muted);} .pl-row b{text-align:right;font-weight:600;}
+  .pl-note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:14px;}
   .toast{position:fixed;left:50%;bottom:calc(36px + env(safe-area-inset-bottom));
     transform:translateX(-50%) translateY(20px);background:var(--surface2);
     color:var(--text);border:1px solid var(--line);padding:13px 20px;border-radius:14px;
@@ -1167,6 +1184,16 @@ try{
   const gm=/[?&]guest=(on|off)(?:&|$)/.exec(location.search||'');
   if(gm){ if(gm[1]==='off') localStorage.setItem('gl_guest_off','1'); else localStorage.removeItem('gl_guest_off'); }
   if(localStorage.getItem('gl_guest_off')==='1') GUEST_ENABLED=false;
+}catch(e){}
+// Build 119: monthly Subscription Plans in the app.
+// PREVIEW: open the app once with ?plans=on on a device to see the new plans screen (remembered on that device; ?plans=off forgets it).
+// GO LIVE: change PLANS_ON_DEFAULT from false to true (one word). Customers then see the four monthly plans and the old prepaid tiers stop being sold.
+const PLANS_ON_DEFAULT = false;
+let PLANS_ON = PLANS_ON_DEFAULT;
+try{
+  const pm=/[?&]plans=(on|off)(?:&|$)/.exec(location.search||'');
+  if(pm){ if(pm[1]==='on') localStorage.setItem('gl_plans_on','1'); else localStorage.removeItem('gl_plans_on'); }
+  if(localStorage.getItem('gl_plans_on')==='1') PLANS_ON=true;
 }catch(e){}
 // TEMP preview mode: when true, app skips onboarding/welcome and opens
 // straight to the main Home page as a guest (for previewing the UI).
@@ -3405,7 +3432,69 @@ async function fetchMemberTiers(){
   return MEM_TIERS;
 }
 
+/* ---- Build 119: monthly Subscription Plans ----
+   Same four plans as grandlab.com.my/membership.html. Joining is by WhatsApp until
+   monthly auto-charge is switched on at DOKU. Nothing here touches wallet or tiers. */
+const MEM_PLANS=[
+ {n:'Bathe Lite',tag:'Essential care',fee:99,commit:6,cars:1,maxc:2,disc:5,xw:47,worth:212,gift:'Dr.Fresh Anti-Bacteria treatment',
+  bul:['3 Bathe Essence washes a month','2 Grand Signature Washes a year','Free Grand Signature Wash in your birthday month','5% off all other services','Free car check report every visit','Refreshments at the Grandpride Lounge',"Invitations to members' evenings"],
+  more:[['Lounge','Refreshments while you wait'],['Rain guarantee','-'],['Concierge','-']]},
+ {n:'Bathe Plus',tag:'Everything in Lite, plus',fee:199,commit:6,cars:1,maxc:2,disc:10,xw:45,worth:351,gift:'3 Steps Polish',
+  bul:['4 washes a month','6 Grand Signature Washes a year','2 Dr.Fresh Anti-Bacteria a year','10% off all other services','Rain guarantee','Priority booking','Lounge access on visit days','Exclusive event access'],
+  more:[['Lounge','Access on visit days'],['Rain guarantee','Yes'],['Concierge','Priority booking'],['Le Mans Euro Garage & Grandpride','5% off']]},
+ {n:'Signature',tag:'Everything in Plus, plus',fee:299,commit:12,cars:2,maxc:3,disc:15,xw:42,worth:632,pop:true,gift:'5 Steps Polish + Windscreen Coating',
+  bul:['Covers 2 cars','A Grand Signature Wash every month','Interior cleaning once a year','2 engine bay cleans a year','15% off all other services','Free pickup & delivery','Lounge access, anytime','Priority on motorsport trips'],
+  more:[['Lounge','Access, anytime'],['Rain guarantee','Yes'],['Concierge','Priority booking, pickup & delivery'],['Le Mans Euro Garage & Grandpride','10% off'],['Motorsport trips','Priority access'],['Supercar drive','Member rate']]},
+ {n:'Prestige',tag:'Everything in Signature, plus',fee:499,commit:12,cars:3,maxc:5,disc:20,xw:40,worth:1078,gift:'5 Steps Polish + Windscreen Coating + GYEON Q2 Cancoat',
+  bul:['Covers 3 cars','8 washes a month','2 interior cleans & 2 polishes a year','Headlight restoration & coating top-up','20% off all other services','Personal advisor & courtesy car','VIP events, with a guest','A supercar experience each year'],
+  more:[['Lounge','Access, anytime + 1 guest'],['Rain guarantee','Yes'],['Concierge','Priority booking, pickup & delivery, personal advisor, courtesy car'],['Le Mans Euro Garage & Grandpride','15% off'],['Motorsport trips','Priority access + member pricing'],['Supercar drive','Member rate + 1 complimentary a year']]}
+];
+const MEM_PLANS_GOOD=["Billed monthly. Plans can be cancelled with 30 days' notice after the minimum commitment.",
+ "Washes are shared by all cars registered on the plan. Fair use: one wash per car per day. Unused washes and services do not roll over.",
+ "Welcome gift is unlocked after the 3rd monthly payment. Extra washes are charged at the member price shown.",
+ "A plan may be paused once a year for up to one month. Refer-a-friend month is credited after your friend's 3rd payment.",
+ "Lounge, events, courtesy car and supercar experiences are subject to availability and Grandpride terms. Prices are subject to applicable taxes. Terms may change without notice."];
+function openPlans(){
+  let sel=2; // Signature is the most popular
+  const userTier=PROFILE?.tier_level||1;
+  appRoot.innerHTML=`
+    <div class="topbar-app"><button class="back" onclick="goBack()">\u2039</button><div class="ttl">Subscription Plans</div></div>
+    <div class="app-scroll" style="padding-top:14px">
+      <div class="pl-lede">Proper care for your car, every month. From RM ${(99/30).toFixed(2)} a day.</div>
+      <div class="mem-tabs" id="plTabs">${MEM_PLANS.map((x,i)=>`<div class="mem-tab" data-i="${i}">${esc(x.n)}</div>`).join('')}</div>
+      <div id="plBody"></div>
+      ${userTier>1?`<div class="pl-note">You are already on a prepaid membership. It stays exactly as it is. These plans are the new monthly option.</div>`:''}
+      <details class="pl-more" style="margin-top:22px"><summary>Good to know</summary>${MEM_PLANS_GOOD.map(g=>`<div class="pl-note">${esc(g)}</div>`).join('')}</details>
+    </div>`;
+  const paint=()=>{
+    const p=MEM_PLANS[sel];
+    appRoot.querySelectorAll('#plTabs .mem-tab').forEach(el=>el.classList.toggle('on',(+el.dataset.i)===sel));
+    const msg=encodeURIComponent(`Hi Grandlab, I'd like to join the ${p.n} plan (RM ${p.fee} a month).`);
+    document.getElementById('plBody').innerHTML=`
+      <div class="pl-card${p.pop?' pop':''}">
+        <div class="pl-tag">${p.pop?'Most popular':esc(p.tag)}</div>
+        <div class="pl-name">${esc(p.n)}</div>
+        <div class="pl-price">RM ${p.fee}<small> / month</small></div>
+        <div class="pl-sub">RM ${(p.fee/30).toFixed(2)} a day \u00b7 ${p.commit}-month minimum \u00b7 covers ${p.cars} car${p.cars>1?'s':''}</div>
+        <div class="pl-worth">Worth about <b>RM ${p.worth.toLocaleString()}</b> of services every month</div>
+        <div class="mem-benefits">${p.bul.map(b=>`<div class="mem-benefit"><span class="mem-tick">\u2713</span><span>${esc(b)}</span></div>`).join('')}</div>
+        <div class="pl-gift"><b>Welcome gift</b>${esc(p.gift)}</div>
+        <details class="pl-more"><summary>More details</summary>
+          <div class="pl-row"><span>Up to</span><b>${p.maxc} cars (extra cars RM 49 a month each)</b></div>
+          <div class="pl-row"><span>Discount on other services</span><b>${p.disc}%</b></div>
+          <div class="pl-row"><span>Extra wash price</span><b>RM ${p.xw}</b></div>
+          ${p.more.filter(r=>r[1]!=='-').map(r=>`<div class="pl-row"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}
+        </details>
+        <button class="btn btn-primary" style="margin-top:18px" onclick="window.open('https://wa.me/60129384313?text=${msg}','_blank')">Join ${esc(p.n)} on WhatsApp</button>
+        <div class="pl-note" style="text-align:center">Tap Join and we will set up your plan with you on WhatsApp.</div>
+      </div>`;
+  };
+  appRoot.querySelectorAll('#plTabs .mem-tab').forEach(t=>{ t.onclick=()=>{ sel=+t.dataset.i; paint(); }; });
+  paint();
+}
+
 async function openMembership(){
+  if(PLANS_ON && (PROFILE?.tier_level||1)===1){ openPlans(); return; }
   await fetchMemberTiers();
   const byLevel={};
   (MEM_TIERS||[]).forEach(t=>{ byLevel[Number(t.tier_level)]=t; });
@@ -3436,6 +3525,7 @@ async function openMembership(){
   const ctaHtml=(t)=>{
     if(t.key===1) return `<div class="mem-current-tag">\u2713 This is your default plan \u2014 free, no subscription needed</div>`;
     if(t.key===userTier) return `<div class="mem-current-tag">\u2713 Your current plan</div>`;
+    if(PLANS_ON) return `<div class="mem-current-tag">This plan is no longer sold</div><button class="btn btn-primary" style="margin-top:12px" onclick="openPlans()">See the new monthly plans</button>`;
     const price = t.price ? `<div style="text-align:center;margin-top:14px;font-size:18px;font-weight:800;color:var(--yellow)">${esc(t.price)}</div>` : '';
     const nm = esc((t.name||'').replace(/'/g,"\\'"));
     // Only top-up credit can start a membership; credit that already came from
