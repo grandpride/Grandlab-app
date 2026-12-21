@@ -1187,8 +1187,8 @@ try{
 }catch(e){}
 // Build 119: monthly Subscription Plans in the app.
 // PREVIEW: open the app once with ?plans=on on a device to see the new plans screen (remembered on that device; ?plans=off forgets it).
-// GO LIVE: change PLANS_ON_DEFAULT from false to true (one word). Customers then see the four monthly plans and the old prepaid tiers stop being sold.
-const PLANS_ON_DEFAULT = false;
+// LIVE since 21 Dec 2026 (Build 119). To switch the plans off for everyone, set PLANS_ON_DEFAULT back to false.
+const PLANS_ON_DEFAULT = true;
 let PLANS_ON = PLANS_ON_DEFAULT;
 try{
   const pm=/[?&]plans=(on|off)(?:&|$)/.exec(location.search||'');
