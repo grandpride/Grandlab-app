@@ -138,6 +138,7 @@ html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSys
 </script>
 <link rel="stylesheet" href="gl-dna.css">
 <script src="gl-dna-theme.js"></script>
+<script src="gl-wallet-note.js"></script>
 </head>
 <body>
 <a href="https://grandpride.github.io/Grandlab-app/gl-hub.html" style="position:fixed;top:8px;left:8px;z-index:300;background:rgba(0,0,0,.65);color:#F5C518;text-decoration:none;font-size:12px;font-weight:700;padding:6px 11px;border-radius:20px;font-family:-apple-system,sans-serif;backdrop-filter:blur(4px)">← Hub</a>
@@ -1729,7 +1730,7 @@ async function deductPackages_(j){
   if(!svcs.length) return false;
   const phone=(j.hp||'').toString();
   const plate=(j.plate||'').toString();
-  let any=false;
+  let any=false, washed=false;
   for(const s of svcs){
     const desc=(s.desc||'').trim();
     if(!desc) continue;
@@ -1751,7 +1752,7 @@ async function deductPackages_(j){
         if(used>(pk.total_uses||0)){ toast('⚠️ '+pk.service_name+' no balance left'); }
         else{
           const {error}=await sb.from('gl_packages').update({used_uses:used}).eq('id',pk.id);
-          if(!error){ any=true; toast(pk.service_name+' deducted · '+((pk.total_uses||0)-used)+' left'); }
+          if(!error){ any=true; if(/bathe\s*essence|wash/i.test(pk.service_name||'')) washed=true; toast(pk.service_name+' deducted · '+((pk.total_uses||0)-used)+' left'); }
         }
       }
       continue;
@@ -1764,10 +1765,12 @@ async function deductPackages_(j){
       const {data:left,error}=await sb.rpc('gl_deduct_package',{p_phone:phone,p_plate:plate,p_service:clean});
       if(error){ continue; }
       if(typeof left==='number' && left>=0){
-        any=true; toast(clean+' deducted · '+left+' left');
+        any=true; if(/bathe\s*essence|wash/i.test(clean)) washed=true; toast(clean+' deducted · '+left+' left');
       }
     }catch(e){ /* RPC missing -> skip silently, no double-deduct */ }
   }
+  // Wallet card: a wash was used, tell staff if the 5th / 10th gift is due (message only, never blocks)
+  if(washed && typeof glWalletGiftNote==='function') setTimeout(()=>glWalletGiftNote(phone),600);
   return any;
 }
 /* Write one gl_service_records row per service on this job, so the visit
