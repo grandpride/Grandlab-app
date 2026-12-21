@@ -312,6 +312,7 @@ button,input{font-family:inherit}
 </style>
 <link rel="stylesheet" href="gl-dna.css">
 <script src="gl-dna-theme.js"></script>
+<script src="gl-wallet-note.js"></script>
 </head>
 <body>
 
@@ -1757,7 +1758,9 @@ function setPkgTarget(key,val){
 async function applyPkgDeductions_(){
   const ids=[];
   if(PAY.voucher) return ids;
+  let washed_=false;
   for(const pkg of selectedPkgs_()){
+    if(/bathe\s*essence|wash/i.test(pkg.service_name||'')) washed_=true;
     if(pkg.pkg_type==='bundle') continue;   // bundle lines are spent by useBundleLines_ (matched to their own service)
     if(pkg.id){
       const {data:pk}=await sb.from('gl_packages').select('id,total_uses,used_uses')
@@ -1777,6 +1780,8 @@ async function applyPkgDeductions_(){
       }catch(e){ /* non-fatal: don't block the sale */ }
     }
   }
+  // Wallet card: tell staff if the 5th / 10th gift is due (message only, never blocks)
+  if(washed_ && typeof glWalletGiftNote==='function') setTimeout(()=>glWalletGiftNote(CUR.hp||CUR.phone||''),600);
   return ids;
 }
 
