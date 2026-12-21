@@ -24,6 +24,17 @@ input:focus{outline:none;border-color:var(--gold-ink)}
 .info{background:var(--card2);border-radius:10px;padding:9px 12px;margin-top:10px;font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
 .err{color:var(--red);min-height:18px;margin-top:8px}
+.btn.alt{background:#fff;border:2px solid var(--gold);margin-top:8px}
+.scan{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column}
+.scan.on{display:flex}.scan video{flex:1;width:100%;object-fit:cover;min-height:0}
+.scan .top{color:#fff;text-align:center;padding:12px;font-weight:700}
+.scan .frame{position:absolute;left:50%;top:50%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border:3px solid var(--gold);border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);pointer-events:none}
+.scan button{margin:12px;background:#fff;color:#000;border:0;border-radius:9px;padding:13px;font-weight:800;font-size:15px}
+.useBox{margin-top:12px}
+.btn.use{margin-top:0;background:#111;color:var(--gold)}
+.btn.no{background:#fff;border:1px solid var(--border);color:var(--text);margin-top:6px}
+.ask{background:var(--note);border:2px solid var(--gold);border-radius:10px;padding:10px 12px;font-weight:700}
+.done{background:#E8F5EC;border:1px solid #9AD2AE;color:var(--green);border-radius:10px;padding:10px 12px;margin:12px 0;font-weight:700}
 .gift{font-size:13px;margin-top:6px}.ok{color:var(--green);font-weight:700}
 </style>
 </head>
@@ -32,10 +43,12 @@ input:focus{outline:none;border-color:var(--gold-ink)}
 <main>
   <input id="q" type="search" inputmode="tel" placeholder="Customer phone, e.g. 012 345 6789" autocomplete="off">
   <button class="btn" id="go">Look up</button>
-  <div class="sub" style="margin-top:6px">Also works with a card code from a scanner (GLW-...).</div>
+  <button class="btn alt" id="scanBtn">Scan card QR</button>
+  <div class="sub" style="margin-top:6px">You can also type or paste a card code (GLW-...).</div>
   <div class="err" id="err"></div>
   <div id="out"></div>
 </main>
+<div class="scan" id="scan"><div class="top" id="scanMsg">Point the camera at the QR on the customer's phone</div><video id="vid" playsinline muted></video><div class="frame"></div><button id="scanX">Cancel</button></div>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -65,8 +78,31 @@ function render(j){
     c.appendChild(el('div','gift','5th wash: Free Windscreen Coating '+(p.used>=5?'(reached)':'(not yet)')));
     c.appendChild(el('div','gift','10th wash: Free 3 Steps Hydro Coat Bathe+ '+(p.used>=10?'(reached)':'(not yet)')));
     (p.due||[]).forEach(function(x){c.appendChild(el('div','due','🎁 Gift due now (wash '+x.at+'): '+x.gift))});
+    if(p.left>0){
+      var ub=el('div','useBox'),ubtn=el('button','btn use','Use 1 wash');
+      ubtn.onclick=function(){
+        ub.innerHTML='';
+        var q=el('div','ask','Take 1 wash off '+(p.holder||'this customer')+(p.shared?' (the owner\'s package)':(p.plate?' · '+p.plate:''))+'? '+p.left+' left becomes '+(p.left-1)+'.');
+        var yes=el('button','btn use','Yes, take 1 wash off'),no=el('button','btn no','No, cancel');
+        no.onclick=function(){ub.innerHTML='';ub.appendChild(ubtn)};
+        yes.onclick=function(){
+          yes.disabled=true;no.disabled=true;err('');
+          api('POST','/gl/api/wallet/use',{package_id:p.package_id,expected_used:p.used}).then(function(r){
+            if(r.status===409){var m=r.j&&r.j.error==='none_left'?'No washes left on this package.':'This card just changed (a wash was already taken). Showing the latest. Nothing extra was taken.';return lookup(lastPhone).then(function(){err(m)})}
+            if(!r.ok){yes.disabled=false;no.disabled=false;err('Could not take the wash off. Nothing was changed. Try again.');return}
+            return lookup(lastPhone).then(function(){
+              var d=el('div','done','✅ 1 wash taken off. '+r.j.left+' left.');
+              var o=$('out');o.insertBefore(d,o.firstChild)});
+          }).catch(function(){yes.disabled=false;no.disabled=false;err('Network problem. Nothing was changed. Check the count, then try again.')});
+        };
+        ub.appendChild(q);ub.appendChild(yes);ub.appendChild(no);
+      };
+      ub.appendChild(ubtn);
+      ub.appendChild(el('div','sub','Use this OR the till for a wash, never both.'));
+      c.appendChild(ub);
+    }
     if(p.shared){
-      c.appendChild(el('div','info','This package belongs to '+(p.owner_phone||'another customer')+(p.owner_plate?' (car '+p.owner_plate+')':'')+'. At the till, use that customer\'s record to take the wash off.'));
+      c.appendChild(el('div','info','This package belongs to '+(p.owner_phone||'another customer')+(p.owner_plate?' (car '+p.owner_plate+')':'')+'. You can take the wash off here, or at the till under that customer\'s record.'));
     }else if((p.shares||[]).length){
       var s=el('div','info');s.appendChild(el('div','sub','Shared with:'));
       p.shares.forEach(function(x){
@@ -103,6 +139,49 @@ function go(){
       lookup('0'+r.j.phone_key)});
   }else lookup(v);
 }
+/* Scan the card QR with the camera: BarcodeDetector where the phone has it, otherwise the bundled jsQR */
+var stream=null,timer=null,detector=null,cv=null,jsq=null;
+function stopScan(){
+  if(timer){clearInterval(timer);timer=null}
+  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+  $('vid').srcObject=null;$('scan').classList.remove('on');
+}
+function found(text){
+  var m=String(text||'').match(/GLW-[0-9A-Fa-f]{20}/);
+  if(!m)return false;
+  stopScan();$('q').value=m[0].toUpperCase();go();return true;
+}
+function loadJsq(){
+  if(window.jsQR)return Promise.resolve();
+  return new Promise(function(res,rej){var s=document.createElement('script');s.src='gl-jsqr.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+}
+function tick(){
+  var v=$('vid');if(!v.videoWidth)return;
+  if(detector){
+    detector.detect(v).then(function(r){for(var i=0;i<r.length;i++){if(found(r[i].rawValue))return}}).catch(function(){});
+    return;
+  }
+  var w=v.videoWidth,h=v.videoHeight,sc=Math.min(1,640/w);cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);
+  var c=cv.getContext('2d');c.drawImage(v,0,0,cv.width,cv.height);
+  var d=c.getImageData(0,0,cv.width,cv.height),r=window.jsQR(d.data,d.width,d.height);
+  if(r)found(r.data);
+}
+function startScan(){
+  err('');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err('This browser cannot use the camera. Type the phone number instead.');return}
+  var pre=Promise.resolve();
+  if(window.BarcodeDetector){try{detector=new BarcodeDetector({formats:['qr_code']})}catch(e){detector=null}}
+  if(!detector){cv=document.createElement('canvas');pre=loadJsq().catch(function(){throw new Error('lib')})}
+  pre.then(function(){return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})})
+  .then(function(st){
+    stream=st;var v=$('vid');v.srcObject=st;$('scan').classList.add('on');
+    return v.play().then(function(){timer=setInterval(tick,250)});
+  }).catch(function(e){
+    stopScan();
+    err(e&&e.name==='NotAllowedError'?'Camera is blocked. Allow the camera for this site, or type the phone number.':'Could not start the camera. Type the phone number instead.');
+  });
+}
+$('scanBtn').onclick=startScan;$('scanX').onclick=stopScan;
 $('go').onclick=go;
 $('q').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 })();
