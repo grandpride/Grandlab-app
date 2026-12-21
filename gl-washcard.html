@@ -30,6 +30,11 @@ input:focus{outline:none;border-color:var(--gold-ink)}
 .scan .top{color:#fff;text-align:center;padding:12px;font-weight:700}
 .scan .frame{position:absolute;left:50%;top:50%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border:3px solid var(--gold);border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);pointer-events:none}
 .scan button{margin:12px;background:#fff;color:#000;border:0;border-radius:9px;padding:13px;font-weight:800;font-size:15px}
+.useBox{margin-top:12px}
+.btn.use{margin-top:0;background:#111;color:var(--gold)}
+.btn.no{background:#fff;border:1px solid var(--border);color:var(--text);margin-top:6px}
+.ask{background:var(--note);border:2px solid var(--gold);border-radius:10px;padding:10px 12px;font-weight:700}
+.done{background:#E8F5EC;border:1px solid #9AD2AE;color:var(--green);border-radius:10px;padding:10px 12px;margin:12px 0;font-weight:700}
 .gift{font-size:13px;margin-top:6px}.ok{color:var(--green);font-weight:700}
 </style>
 </head>
@@ -73,8 +78,31 @@ function render(j){
     c.appendChild(el('div','gift','5th wash: Free Windscreen Coating '+(p.used>=5?'(reached)':'(not yet)')));
     c.appendChild(el('div','gift','10th wash: Free 3 Steps Hydro Coat Bathe+ '+(p.used>=10?'(reached)':'(not yet)')));
     (p.due||[]).forEach(function(x){c.appendChild(el('div','due','🎁 Gift due now (wash '+x.at+'): '+x.gift))});
+    if(p.left>0){
+      var ub=el('div','useBox'),ubtn=el('button','btn use','Use 1 wash');
+      ubtn.onclick=function(){
+        ub.innerHTML='';
+        var q=el('div','ask','Take 1 wash off '+(p.holder||'this customer')+(p.shared?' (the owner\'s package)':(p.plate?' · '+p.plate:''))+'? '+p.left+' left becomes '+(p.left-1)+'.');
+        var yes=el('button','btn use','Yes, take 1 wash off'),no=el('button','btn no','No, cancel');
+        no.onclick=function(){ub.innerHTML='';ub.appendChild(ubtn)};
+        yes.onclick=function(){
+          yes.disabled=true;no.disabled=true;err('');
+          api('POST','/gl/api/wallet/use',{package_id:p.package_id,expected_used:p.used}).then(function(r){
+            if(r.status===409){var m=r.j&&r.j.error==='none_left'?'No washes left on this package.':'This card just changed (a wash was already taken). Showing the latest. Nothing extra was taken.';return lookup(lastPhone).then(function(){err(m)})}
+            if(!r.ok){yes.disabled=false;no.disabled=false;err('Could not take the wash off. Nothing was changed. Try again.');return}
+            return lookup(lastPhone).then(function(){
+              var d=el('div','done','✅ 1 wash taken off. '+r.j.left+' left.');
+              var o=$('out');o.insertBefore(d,o.firstChild)});
+          }).catch(function(){yes.disabled=false;no.disabled=false;err('Network problem. Nothing was changed. Check the count, then try again.')});
+        };
+        ub.appendChild(q);ub.appendChild(yes);ub.appendChild(no);
+      };
+      ub.appendChild(ubtn);
+      ub.appendChild(el('div','sub','Use this OR the till for a wash, never both.'));
+      c.appendChild(ub);
+    }
     if(p.shared){
-      c.appendChild(el('div','info','This package belongs to '+(p.owner_phone||'another customer')+(p.owner_plate?' (car '+p.owner_plate+')':'')+'. At the till, use that customer\'s record to take the wash off.'));
+      c.appendChild(el('div','info','This package belongs to '+(p.owner_phone||'another customer')+(p.owner_plate?' (car '+p.owner_plate+')':'')+'. You can take the wash off here, or at the till under that customer\'s record.'));
     }else if((p.shares||[]).length){
       var s=el('div','info');s.appendChild(el('div','sub','Shared with:'));
       p.shares.forEach(function(x){
