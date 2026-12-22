@@ -3457,10 +3457,17 @@ const MEM_PLANS_GOOD=["Billed monthly. Plans can be cancelled with 30 days' noti
  "A plan may be paused once a year for up to one month. Refer-a-friend month is credited after your friend's 3rd payment.",
  "Lounge, events, courtesy car and supercar experiences are subject to availability and Grandpride terms. Prices are subject to applicable taxes. Terms may change without notice."];
 // DOKU FlexiBill Pricing Table (hosted by DOKU: customer picks the plan, pays, and can switch on auto-debit).
-const PLANS_DOKU_URL = 'https://app.doku.com/subscriptions/pricing/4bOP2vDI';
-function openPlanSubscribe(){
-  try{ if(typeof openPaymentUrl==='function'){ openPaymentUrl(PLANS_DOKU_URL); return; } }catch(e){}
-  window.open(PLANS_DOKU_URL,'_blank');
+// One DOKU page per plan (Build 121): the customer lands straight on the plan they chose.
+const PLANS_DOKU_URLS = {
+  'Bathe Lite':'https://app.doku.com/subscriptions/pricing/4bOP2vDI',
+  'Bathe Plus':'https://app.doku.com/subscriptions/pricing/7VqqoAgG',
+  'Signature':'https://app.doku.com/subscriptions/pricing/dYU8INYi',
+  'Prestige':'https://app.doku.com/subscriptions/pricing/SyhYRd0d'
+};
+function openPlanSubscribe(name){
+  const u=PLANS_DOKU_URLS[name]; if(!u) return;
+  try{ if(typeof openPaymentUrl==='function'){ openPaymentUrl(u); return; } }catch(e){}
+  window.open(u,'_blank');
 }
 /* ---- Build 120: "My plan" for a customer who is on a monthly plan ---- */
 async function fetchMyPlan(){
@@ -3527,8 +3534,8 @@ function openPlans(){
           <div class="pl-row"><span>Extra wash price</span><b>RM ${p.xw}</b></div>
           ${p.more.filter(r=>r[1]!=='-').map(r=>`<div class="pl-row"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}
         </details>
-        <button class="btn btn-primary" style="margin-top:18px" onclick="openPlanSubscribe()">Subscribe to ${esc(p.n)}</button>
-        <div class="pl-note" style="text-align:center">On the next page choose <b>${esc(p.n)}</b>${em?`, use this email: <b>${esc(em)}</b>`:''}, and switch on <b>auto-debit</b> so your card is charged each month.</div>
+        <button class="btn btn-primary" style="margin-top:18px" onclick="openPlanSubscribe('${esc(p.n)}')">Subscribe to ${esc(p.n)}</button>
+        <div class="pl-note" style="text-align:center">On the next page${em?` use this email: <b>${esc(em)}</b> and`:''} switch on <b>auto-debit</b> so your card is charged each month.</div>
         <div class="pl-note" style="text-align:center"><a href="#" style="color:var(--yellow)" onclick="window.open('https://wa.me/60129384313?text=${msg}','_blank');return false">Prefer WhatsApp? Join ${esc(p.n)} with us there</a></div>
       </div>`;
   };
