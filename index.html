@@ -1128,6 +1128,9 @@
   .pl-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
   .pl-row span{color:var(--muted);} .pl-row b{text-align:right;font-weight:600;}
   .pl-note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:14px;}
+  .mp-pill{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:800;background:#bff0e4;color:#0d4d44;}
+  .mp-pill.bad{background:#ffd9d4;color:#8a1c10;}
+  .mp-warn{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid #c0392b;font-size:13.5px;line-height:1.5;}
   .toast{position:fixed;left:50%;bottom:calc(36px + env(safe-area-inset-bottom));
     transform:translateX(-50%) translateY(20px);background:var(--surface2);
     color:var(--text);border:1px solid var(--line);padding:13px 20px;border-radius:14px;
@@ -3459,6 +3462,39 @@ function openPlanSubscribe(){
   try{ if(typeof openPaymentUrl==='function'){ openPaymentUrl(PLANS_DOKU_URL); return; } }catch(e){}
   window.open(PLANS_DOKU_URL,'_blank');
 }
+/* ---- Build 120: "My plan" for a customer who is on a monthly plan ---- */
+async function fetchMyPlan(){
+  try{
+    const r=await fetch(`${SUPA_URL}/rest/v1/rpc/gl_my_plan`,{method:'POST',headers:authHeaders(),body:'{}'});
+    if(!r.ok) return null;
+    const j=await r.json();
+    const d=(j&&typeof j==='object'&&'data' in j&&'error' in j)?j.data:j;
+    return (d&&d.plan&&MEM_PLANS.some(x=>x.n===d.plan))?d:null;
+  }catch(e){ return null; }
+}
+function openMyPlan(mp){
+  const p=MEM_PLANS.find(x=>x.n===mp.plan); if(!p){ openPlans(); return; }
+  const bad=mp.status==='payment_failed';
+  const since=mp.started_at?new Date(mp.started_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+  const msg=encodeURIComponent(`Hi Grandlab, I have a question about my ${p.n} plan.`);
+  appRoot.innerHTML=`
+    <div class="topbar-app"><button class="back" onclick="goBack()">\u2039</button><div class="ttl">My plan</div></div>
+    <div class="app-scroll" style="padding-top:14px">
+      <div class="pl-card pop">
+        <div class="pl-tag">Your plan</div>
+        <div class="pl-name">${esc(p.n)}</div>
+        <div style="text-align:center"><span class="mp-pill${bad?' bad':''}">${bad?'Payment needs attention':'Active'}</span></div>
+        <div class="pl-sub" style="margin-top:12px">RM ${p.fee} a month \u00b7 covers ${p.cars} car${p.cars>1?'s':''}${since?` \u00b7 since ${esc(since)}`:''}</div>
+        ${bad?`<div class="mp-warn">Your last monthly payment did not go through. Please check your card, or message us and we will help.</div>`:''}
+        <div class="pl-worth">${p.disc}% off other services, at every visit</div>
+        <div class="mem-benefits">${p.bul.map(b=>`<div class="mem-benefit"><span class="mem-tick">\u2713</span><span>${esc(b)}</span></div>`).join('')}</div>
+        <div class="pl-note" style="text-align:center">Billed monthly by auto-debit. Your discount is applied by our team when you pay at the shop.</div>
+        <button class="btn btn-primary" style="margin-top:18px" onclick="window.open('https://wa.me/60129384313?text=${msg}','_blank')">Message us about my plan</button>
+        <div class="pl-note" style="text-align:center"><a href="#" style="color:var(--yellow)" onclick="openPlans();return false">See all plans</a></div>
+      </div>
+      <details class="pl-more" style="margin-top:22px"><summary>Good to know</summary>${MEM_PLANS_GOOD.map(g=>`<div class="pl-note">${esc(g)}</div>`).join('')}</details>
+    </div>`;
+}
 function openPlans(){
   let sel=2; // Signature is the most popular
   const userTier=PROFILE?.tier_level||1;
@@ -3501,7 +3537,11 @@ function openPlans(){
 }
 
 async function openMembership(){
-  if(PLANS_ON && (PROFILE?.tier_level||1)===1){ openPlans(); return; }
+  if(PLANS_ON && (PROFILE?.tier_level||1)===1){
+    const mp=await fetchMyPlan();            // Build 120: a member sees their own plan first; everyone else sees the plans to choose from
+    if(mp){ openMyPlan(mp); return; }
+    openPlans(); return;
+  }
   await fetchMemberTiers();
   const byLevel={};
   (MEM_TIERS||[]).forEach(t=>{ byLevel[Number(t.tier_level)]=t; });
