@@ -2814,7 +2814,9 @@ function socialLine(url, icon, fallback, name){
 
 /* ---------- service helpers (category match + visibility) ---------- */
 function _norm(v){ return (v||'').trim().toLowerCase(); }
-function svcVisible(s){ return !s.hidden; }
+/* Build 123: the old prepaid Bronze/Gold/Platinum membership products (grants_tier>0) are still sold at POS
+   but are no longer listed in the customer app; customers join through the monthly plans instead. */
+function svcVisible(s){ return !s.hidden && !(Number(s.grants_tier)>0); }
 function svcInCategory(s, catName){
   const n=_norm(catName);
   return _norm(s.category)===n || _norm(s.category2)===n;
