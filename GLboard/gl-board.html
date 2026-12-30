@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GrandLab Job Board</title>
+<script>/* Opened on its own (the TV's address), this board now shows inside tv.html, which switches between the wash screen and this board.
+   gl-board.html?classic=1 shows the board alone, as before. */
+if(window.top===window.self&&!/[?&](?:rows=colour|classic=1)(?:&|$)/.test(location.search))location.replace('tv.html'+location.search);</script>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Syne:wght@700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
