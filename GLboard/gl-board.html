@@ -127,11 +127,12 @@ html,body{height:100%;width:100%;overflow:hidden;background:#fff;color:#111;font
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../gl-backend-config.js"></script>
 <script>/* backend switch (docs/cf-migration-gl.md): ONLY when the switch is on for module "core" (gl-backend-config.js) or this device chose ?backend=cf, load gl-cf-client.js + gl-cf-page.js. Off = nothing else happens. */
-(function(){try{var M='core',on;if(typeof GL_BACKEND_PICK==='function'){on=GL_BACKEND_PICK(M)==='cf';}else{var m=/[?&]backend=(cf|sb)(?:&|$)/.exec(location.search);if(m){if(m[1]==='cf')localStorage.setItem('gl_backend','cf');else localStorage.removeItem('gl_backend');}on=localStorage.getItem('gl_backend')==='cf';}if(on){window.GLCF_PAGE_CFG={page:'gl-board',module:M,hubLogin:true,pollMs:15000};document.write('<script src="../gl-cf-client.js"><\/script><script src="../gl-cf-page.js"><\/script>');}}catch(e){}})();</script>
+(function(){try{var M='core',on;if(typeof GL_BACKEND_PICK==='function'){on=GL_BACKEND_PICK(M)==='cf';}else{var m=/[?&]backend=(cf|sb)(?:&|$)/.exec(location.search);if(m){if(m[1]==='cf')localStorage.setItem('gl_backend','cf');else localStorage.removeItem('gl_backend');}on=localStorage.getItem('gl_backend')==='cf';}/* No sign-in on the TV: on the new system the board reads its own public list (only what it prints). */window.GL_TV_FEED=on||(typeof GL_BACKEND_MODULE_SETTING==='function'&&GL_BACKEND_MODULE_SETTING(M)==='cf');}catch(e){window.GL_TV_FEED=true;}})();</script>
 <script>
 const SUPABASE_URL="https://db.grandlab.com.my";
 const SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk1NTA1MzQ0LCJleHAiOjE5NTMxODUzNDR9.0bpqXnozYeGoVm7S5F7I9SGCrD6yrv25IgGG-ql7SZA";
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
+const sb=window.GL_TV_FEED?null:supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
+const FEED=((/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('api'))||'https://api.grandlab.com.my')+'/gl/public/wash/board';
 
 const STAGES=[
   {key:"upcoming",label:"Upcoming Reservation",short:"Upcoming",color:"#9CA3AF"},
@@ -200,8 +201,14 @@ function apptDisplay(j){
 async function load(){
   // Show ONLY open jobs. Anything closed in POS (paid / unpaid / boss.co) or
   // otherwise finished leaves the board automatically.
-  const {data}=await sb.from('gl_jobs').select('*').eq('status','open');
-  const incoming=data||[];
+  let incoming;
+  if(window.GL_TV_FEED){
+    // if the connection drops, keep what is on screen and try again
+    try{const r=await fetch(FEED,{cache:'no-store'});if(!r.ok)return;incoming=(await r.json()).jobs||[];}catch(e){return;}
+  }else{
+    const {data}=await sb.from('gl_jobs').select('*').eq('status','open');
+    incoming=data||[];
+  }
   // announce newly-ready cars
   if(soundOn && !firstLoad){
     incoming.forEach(j=>{ if(j.stage===DONE_KEY && !knownReady.has(j.id)) announce(j.plate); });
@@ -212,6 +219,7 @@ async function load(){
   JOBS=incoming; render();
 }
 function subscribe(){
+  if(window.GL_TV_FEED){setInterval(load,10000);return;}
   sb.channel('board-rt').on('postgres_changes',{event:'*',schema:'public',table:'gl_jobs'},()=>load()).subscribe();
 }
 
