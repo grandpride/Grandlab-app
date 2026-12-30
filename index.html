@@ -1415,7 +1415,7 @@ const STYLE_DEFAULTS = {
   rewardsTitle:"My Points", rewardsMyBtn:"My Rewards",
   rewardsPointsLabel:"G Coin", rewardsHistoryLabel:"History", rewardsViewMore:"View more",
   rewardsLatestTitle:"Latest Rewards", rewardsPopularTitle:"Popular Rewards",
-  pointRmPer:4,   // RM4 spent = 1 G Coin (all customers)
+  pointRmPer:3,   // RM3 spent = 1 G Coin (all customers); the saved setting wins
   // App-wide background photo
   appBg:null, appBgFit:"cover", appBgZoom:100, appBgDark:55, appBgPosX:50, appBgPosY:50
 };
@@ -4319,7 +4319,7 @@ function applyRebate(amount, service){
 function pointsForSpend(amountAfterRebate){
   const rm = Number(STYLE.pointRmPer||0);
   if(!rm || rm<=0) return 0;
-  return Math.round(amountAfterRebate / rm);       // RM4=1pt, round nearest (all customers)
+  return Math.round(amountAfterRebate / rm);       // round nearest (all customers)
 }
 function currentOptionChoice(){
   const s=SVC_SEL.service; const choices=optionChoicesFor(s); if(!choices) return null;
