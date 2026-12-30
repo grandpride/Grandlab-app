@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Grandlab Wash Setup</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Outfit,system-ui,sans-serif;background:#F4F4F5;color:#111;padding:14px;max-width:520px;margin:0 auto}
+h1{font-size:22px;margin:6px 0 12px}h2{font-size:17px;margin-bottom:8px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;text-align:center}
+.qr{display:flex;justify-content:center;padding:10px 0;min-height:240px}
+button{border:0;border-radius:10px;padding:11px 14px;font:700 14px inherit;font-family:inherit;background:#0A0A0B;color:#fff;cursor:pointer;margin:4px}
+button.sec{background:#E4E4E7;color:#111}
+input{font-size:16px;font-family:inherit;padding:10px;border:1px solid #D4D4D8;border-radius:10px;width:200px}
+p{font-size:13px;color:#52525B;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid #E4E4E7;text-align:center}
+.print-only{display:none}
+@media print{body{background:#fff}body *{visibility:hidden}.card.printing,.card.printing *{visibility:visible}.card.printing{position:absolute;top:0;left:0;right:0}.card.printing button,.card.printing .noprint{display:none}.print-only{display:block}}
+</style>
+</head>
+<body>
+<h1>Car wash setup</h1>
+<div id="main"><div class="card">Loading…</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API=(local&&new URLSearchParams(location.search).get('api'))||'https://api.grandlab.com.my';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CARDS=[
+  ['lm','Lemans workshop','Scan to book a car wash'],
+  ['sr','Showroom','Scan to book a car wash'],
+  ['wash','Washer','Scan on the washer phone'],
+  ['pic_alex','Alex (PIC)','Scan on Alex’s own phone only'],
+  ['pic_shafiq','Shafiq (PIC)','Scan on Shafiq’s own phone only']
+];
+let D=null,armed='';
+function token(){try{return localStorage.getItem('gl_ba_token');}catch(e){return null;}}
+async function api(body){
+  const r=await fetch(API+'/gl/api/wash/setup',{method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+token(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error||'Something went wrong');e.status=r.status;throw e;}
+  return j;
+}
+const signIn='<div class="card">Sign in on the <a href="../gl-hub.html">Grandlab Hub</a> first, then open this page again.</div>';
+async function load(){
+  if(!token()){$('main').innerHTML=signIn;return;}
+  try{D=await api();render();}
+  catch(e){$('main').innerHTML=e.status===401||e.status===403?signIn:'<div class="card">No connection. Refresh to try again.</div>';}
+}
+function render(){
+  const by={};D.days.forEach(d=>{(by[d.day]=by[d.day]||{gl:0,lm:0,sr:0})[d.grp]=d.n;});
+  $('main').innerHTML=CARDS.map(([k,name,hint])=>`<div class="card" id="c-${k}"><h2>${name}</h2><p>${hint}</p><div class="qr" id="qr-${k}"></div>
+    <div class="noprint"><button data-print="${k}">Print QR</button><button class="sec" data-copy="${k}">Copy link</button><button class="sec" data-renew="${k}">${armed===k?'Tap again: old QR stops working':'New QR'}</button></div></div>`).join('')+
+    `<div class="card"><h2>PIC WhatsApp numbers</h2>${['Alex','Shafiq'].map(p=>`<p>${p}<br><input id="ph-${p}" inputmode="tel" value="${esc(D.phones[p])}"><button data-phone="${p}">Save</button></p>`).join('')}<div id="msg"></div></div>`+
+    `<div class="card"><h2>Washed per day (last 14 days)</h2><table><tr><th>Day</th><th>Grandlab</th><th>Lemans</th><th>Showroom</th></tr>${Object.keys(by).sort().reverse().map(d=>`<tr><td>${esc(d)}</td><td>${by[d].gl}</td><td>${by[d].lm}</td><td>${by[d].sr}</td></tr>`).join('')||'<tr><td colspan="4">Nothing yet</td></tr>'}</table></div>`;
+  if(window.QRCode)CARDS.forEach(([k])=>new QRCode($('qr-'+k),{text:D.links[k],width:220,height:220,correctLevel:QRCode.CorrectLevel.M}));
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.print){document.querySelectorAll('.card').forEach(c=>c.classList.toggle('printing',c.id==='c-'+b.dataset.print));window.print();return;}
+  if(b.dataset.copy){try{await navigator.clipboard.writeText(D.links[b.dataset.copy]);b.textContent='Copied';}catch(x){prompt('Copy this link',D.links[b.dataset.copy]);}return;}
+  if(b.dataset.renew){if(armed!==b.dataset.renew){armed=b.dataset.renew;render();return;}armed='';await api({renew:b.dataset.renew});await load();return;}
+  if(b.dataset.phone){const p=b.dataset.phone;try{await api({pic:p,phone:$('ph-'+p).value});await load();$('msg').textContent='Saved';}catch(x){$('msg').textContent=x.message;}}
+});
+load();
+</script>
+</body>
+</html>

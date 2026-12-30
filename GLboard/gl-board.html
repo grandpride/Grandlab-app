@@ -57,6 +57,28 @@ html,body{height:100%;width:100%;overflow:hidden;background:#fff;color:#111;font
 .slogan{margin-top:auto;padding-top:3vh;font-family:'Syne',sans-serif;font-weight:700;font-size:1.7vh;color:#9CA3AF}
 .sound-btn{display:flex;align-items:center;gap:6px;border-radius:8px;padding:.6vh 1vw;font-size:1.4vh;font-weight:700;cursor:pointer;font-family:inherit;border:none}
 .more{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:6px;font-size:1.5vh;font-weight:700;color:#9CA3AF;background:linear-gradient(transparent,#fff 40%)}
+/* TV only (tv.html opens this page with ?rows=colour): the whole row takes the group colour.
+   Grandlab = yellow, Lemans workshop = green, showroom = blue.
+   A finished car blinks a frame: green on a yellow row, yellow on a green or blue row. */
+.row.grp-gl{background:#EAB308;border-color:#EAB308}
+.row.grp-gl.vip{border:4px solid #E11D63}
+.row.grp-gl,.row.grp-gl .model,.row.grp-gl .svc{color:#111}
+.row.grp-gl .plate{background:#fff}
+.row.grp-gl .elapsed,.row.grp-gl .elapsed span{color:#111!important}
+.row.grp-gl .status{background:#fff;border-radius:8px;padding:3px 5px;gap:4px;font-size:11.5px}
+.row.grp-gl.ready-row{animation:readyFrameGl 1.1s ease-in-out infinite}
+.row.grp-gl.ready-row .status{background:#15803D;color:#fff!important}
+.row.grp-gl.ready-row .status .dot{background:#fff!important}
+@keyframes readyFrameGl{0%,100%{box-shadow:inset 0 0 0 5px #15803D}50%{box-shadow:inset 0 0 0 2px #FFF7C2}}
+.row.grp-lm{background:#15803D;border-color:#15803D}
+.row.grp-sr{background:#1D4ED8;border-color:#1D4ED8}
+.row.grp-lm,.row.grp-sr,.row.grp-lm .model,.row.grp-sr .model,.row.grp-lm .svc,.row.grp-sr .svc{color:#fff}
+.row.grp-lm .elapsed,.row.grp-sr .elapsed,.row.grp-lm .elapsed span,.row.grp-sr .elapsed span{color:#fff!important}
+.row.grp-lm .status,.row.grp-sr .status{background:#fff;border-radius:8px;padding:3px 5px;gap:4px;font-size:11.5px}
+.row.grp-lm.ready-row,.row.grp-sr.ready-row{animation:readyFrame 1.1s ease-in-out infinite}
+.row.grp-lm.ready-row .status,.row.grp-sr.ready-row .status{background:#FACC15;color:#111!important}
+.row.grp-lm.ready-row .status .dot,.row.grp-sr.ready-row .status .dot{background:#111!important}
+@keyframes readyFrame{0%,100%{box-shadow:inset 0 0 0 5px #FACC15}50%{box-shadow:inset 0 0 0 2px #FFF7C2}}
 </style>
 </head>
 <body>
@@ -123,6 +145,8 @@ const STAGES=[
 ];
 const stageOf=k=>STAGES.find(s=>s.key===k)||STAGES[0];
 const DONE_KEY="done";
+const ROW_COLOURS=/[?&]rows=colour(?:&|$)/.test(location.search);
+const rowGroup=j=>!ROW_COLOURS?'':j.cust_type==='workshop'?'grp-lm':j.cust_type==='showroom'?'grp-sr':'grp-gl';
 
 const PROMO_CARDS=[
   {title:"Grand Signature Wash",body:"Our flagship hand wash with pH-neutral foam, wheel detail, and spotless glass finish."},
@@ -217,7 +241,7 @@ function render(){
       const waiting=!j.started_at;
       const vip=/vip|platinum/i.test(j.tier||'');
       const techs=techList(j);
-      return `<div class="row ${ready?'ready-row':''} ${vip?'vip':''}" style="height:${ROW_H-10}px">
+      return `<div class="row ${ready?'ready-row':''} ${vip?'vip':''} ${rowGroup(j)}" style="height:${ROW_H-10}px">
         <div style="min-width:0;overflow:hidden">
           <div class="cust-name"><span class="mq"><span class="mq-i">${vip?'👑 ':''}${esc(custName(j))}</span></span></div>
           <div style="display:flex;gap:4px;margin-top:3px">

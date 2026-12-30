@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Grandlab Car Wash</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Outfit,system-ui,sans-serif;background:#F4F4F5;color:#111}
+header{background:#0A0A0B;padding:12px;text-align:center}header img{height:34px}
+.phone{max-width:440px;margin:0 auto;padding:12px 14px 40px}
+h2{font-size:20px;margin:6px 0 12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:700;color:#52525B;margin:10px 0 5px}
+input{width:100%;font-size:17px;font-family:inherit;padding:11px;border:1px solid #D4D4D8;border-radius:10px;background:#fff;color:#111}
+.up{text-transform:uppercase;font-weight:700}
+.seg{display:flex;gap:6px}
+.seg button,.slot{flex:1;padding:11px 2px;border:1px solid #D4D4D8;border-radius:10px;background:#fff;color:#111;font:700 14px inherit;font-family:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#FACC15;border-color:#EAB308}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+button:disabled{background:#F4F4F5;color:#A1A1AA;cursor:default}
+.btn{width:100%;border:0;border-radius:10px;padding:14px;font:800 16px inherit;font-family:inherit;background:#0A0A0B;color:#fff;cursor:pointer;margin-top:14px}
+.ask{width:100%;margin-top:10px;padding:11px;border:1px solid #DC2626;border-radius:10px;background:#fff;color:#B91C1C;font:700 14px inherit;font-family:inherit;cursor:pointer}
+.msg{font-size:14px;font-weight:700;margin-top:10px;min-height:18px;color:#15803D}.msg.bad{color:#B91C1C}
+.wa{display:block;text-align:center;background:#15803D;color:#fff;border-radius:10px;padding:13px;font-size:15px;font-weight:800;text-decoration:none;margin-top:10px;width:100%}
+.item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.item b{font:700 18px ui-monospace,Menlo,monospace}.item span{display:block;font-size:13px;color:#52525B}
+.pill{font-size:12px;font-weight:800;border-radius:20px;padding:5px 10px;background:#F4F4F5;white-space:nowrap}
+.pill.red{background:#FEE2E2;color:#B91C1C}.pill.blue{background:#DBEAFE;color:#1D4ED8}.pill.green{background:#DCFCE7;color:#15803D}
+.act{border:0;border-radius:10px;padding:13px 18px;font:800 15px inherit;font-family:inherit;color:#fff;background:#2563EB;cursor:pointer}
+.act.done,.act.ok{background:#16A34A}.act.gone{background:#52525B}.act.no{background:#B91C1C}
+.act.wide{width:100%}
+.link{border:0;background:none;color:#6B7280;font:700 13px inherit;font-family:inherit;text-decoration:underline;padding:8px 4px;cursor:pointer}
+.row{display:flex;gap:8px;width:100%;align-items:center}
+.tally{font-weight:800;margin-bottom:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><img src="logo.png" alt="Grandlab"></header>
+<main class="phone" id="main"><div class="card">Loading…</div></main>
+<script>
+const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API=(local&&new URLSearchParams(location.search).get('api'))||'https://api.grandlab.com.my';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clock12=ms=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'});
+const hm=t=>{const[h,m]=t.split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM');};
+const GRP={gl:{name:'Grandlab',color:'#EAB308'},lm:{name:'Lemans workshop',color:'#15803D'},sr:{name:'Showroom',color:'#1D4ED8'}};
+function store(v){try{if(v===undefined)return localStorage.getItem('gl_wash_key');localStorage.setItem('gl_wash_key',v);}catch(e){return null;}}
+let KEY=new URLSearchParams(location.hash.slice(1)).get('k');
+if(KEY)store(KEY);else KEY=store();
+
+let D=null, form={day:0,slot:null,ask:false,pic:null}, built=false, armed='', busy=false;
+
+async function api(path,body){
+  const r=await fetch(API+'/gl/public/wash/'+path,{method:body?'POST':'GET',cache:'no-store',
+    headers:{Authorization:'Bearer '+KEY,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error||'Something went wrong. Try again');e.status=r.status;throw e;}
+  return j;
+}
+const note=(t,bad)=>{const m=$('msg');if(m){m.textContent=t;m.className='msg'+(bad?' bad':'');}};
+
+async function load(){
+  if(!KEY){$('main').innerHTML='<div class="card">Scan your Grandlab QR code to open this page.</div>';return;}
+  try{D=await api('me');render();}
+  catch(e){
+    if(e.status===401){$('main').innerHTML=`<div class="card">${esc(e.message)}</div>`;D=null;built=false;return;}
+    if(!D)$('main').innerHTML='<div class="card">No connection. Trying again…</div>';
+  }
+}
+
+function status(c){
+  if(c.st==='done')return['Ready','green'];
+  if(c.st==='wash')return['Washing','blue'];
+  if(!c.here)return['Not here yet',''];
+  if(c.late)return['LATE','red'];
+  if(c.urgent)return['URGENT','red'];
+  return c.day>D.today?['Tomorrow','']:['Waiting',''];
+}
+const when=c=>(c.day>D.today?'Tomorrow ':'')+(c.collect?'collect '+hm(c.collect):c.appt?'appt '+hm(c.appt):c.sent_at?'in '+clock12(c.sent_at):'');
+const trail=c=>[c.sent_at?'Sent '+clock12(c.sent_at):'',c.start_at?'Started '+clock12(c.start_at):'',c.done_at?'Done '+clock12(c.done_at):''].filter(Boolean).join(' · ');
+const act=(id,a,label,cls)=>`<button type="button" class="act ${cls||''}" data-id="${esc(id)}" data-act="${a}">${label}</button>`;
+
+/* ---------- Lemans / showroom ---------- */
+function buildForm(){
+  $('main').innerHTML=`<h2>${esc(D.name)}: book a wash</h2>
+  <form class="card" id="f" novalidate autocomplete="off">
+    <label for="plate">Plate number</label><input class="up" id="plate" maxlength="12">
+    <label for="model">Car model</label><input class="up" id="model" maxlength="30">
+    <label>What time to collect the car?</label>
+    <div class="seg"><button type="button" data-day="0">Today</button><button type="button" data-day="1">Tomorrow</button></div>
+    <div id="slots"></div>
+    <div id="whybox" hidden><label for="why">Why is it urgent?</label><input id="why" maxlength="80"><label>Which PIC?</label><div class="seg" id="pics"></div></div>
+    <input id="website" name="website" tabindex="-1" autocomplete="off" hidden>
+    <button type="button" class="ask" id="askbtn"></button>
+    <button class="btn" id="go"></button><div class="msg" id="msg" role="status"></div><div id="wa"></div>
+  </form><h2>My cars</h2><div id="list"></div>`;
+  $('f').addEventListener('submit',submit);
+  built=true;
+}
+const dayKey=()=>form.day?D.tomorrow:D.today;
+function drawForm(){
+  if(form.ask)form.day=0;
+  const list=D.slots[dayKey()]||[];
+  const free=s=>form.ask||!s.off;
+  if(!list.some(s=>s.t===form.slot&&free(s)))form.slot=null;
+  $('slots').innerHTML=`<div class="slots">${list.map(s=>`<button type="button" class="slot" data-t="${s.t}" ${free(s)?'':'disabled'} aria-pressed="${form.slot===s.t}">${hm(s.t)}${!form.ask&&s.off==='full'?' · full':''}</button>`).join('')}</div>`+
+    (list.some(free)?'':`<div class="msg bad">No ${form.ask?'':'normal '}times left ${form.day?'tomorrow':'today'}.</div>`);
+  document.querySelectorAll('[data-day]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.day===form.day)));
+  $('whybox').hidden=!form.ask;
+  $('pics').innerHTML=D.pics.map(p=>`<button type="button" data-pic="${p}" aria-pressed="${form.pic===p}">${p}</button>`).join('');
+  $('askbtn').textContent=form.ask?'Back to normal booking':'Need it sooner? Ask PIC';
+  $('askbtn').hidden=!D.pics.length;
+  $('go').textContent=form.ask?'Ask PIC to approve':'Book wash';
+}
+const waButton=(url,pic)=>/^https:\/\/wa\.me\//.test(url)?`<a class="wa" href="${esc(url)}" target="_blank" rel="noopener">Send to ${esc(pic)} on WhatsApp</a>`:'';
+function drawMine(){
+  const reqs=D.requests.map(r=>`<div class="card item" style="border-left:8px solid ${GRP[r.grp].color}"><div><b>${esc(r.plate)}</b><span>${esc(r.model)} · collect ${hm(r.collect)}</span></div>
+    <div class="pill ${r.req==='pending'?'red':''}">${r.req==='pending'?'Waiting '+esc(r.pic):'Not approved'}</div>${r.req==='pending'?waButton(r.wa,r.pic):''}
+    <button type="button" class="link" data-id="${esc(r.id)}" data-act="cancel">${armed===r.id?'Tap again to remove':'Remove request'}</button></div>`).join('');
+  const cars=D.cars.map(c=>{const s=status(c);return `<div class="card item" style="border-left:8px solid ${GRP[c.grp].color}">
+    <div><b>${esc(c.plate)}</b><span>${esc(c.model)} · ${esc(when(c))}</span><span>${esc(trail(c))}</span></div><div class="pill ${s[1]}">${s[0]}</div>`+
+    (!c.sent_at&&c.st==='wait'?act(c.id,'sent','Car sent','wide')+`<button type="button" class="link" data-id="${esc(c.id)}" data-act="cancel">${armed===c.id?'Tap again to remove':'Booked by mistake? Remove'}</button>`:'')+`</div>`;}).join('');
+  $('list').innerHTML=(reqs+cars)||'<div class="card">No cars yet.</div>';
+}
+async function submit(e){
+  e.preventDefault();
+  if(busy)return;
+  const plate=$('plate').value.trim(),model=$('model').value.trim(),why=$('why').value.trim();
+  if(!plate||!model||!form.slot)return note('Fill in the plate number, car model and collect time.',true);
+  if(form.ask&&!why)return note('Tell the PIC why it is urgent.',true);
+  if(form.ask&&!form.pic)return note('Choose Alex or Shafiq.',true);
+  busy=true;$('go').disabled=true;
+  try{
+    const r=await api('book',{plate,model,day:form.day,collect:form.slot,ask:form.ask,why,pic:form.pic,website:$('website').value});
+    $('plate').value='';$('model').value='';$('why').value='';
+    form={day:0,slot:null,ask:false,pic:null};
+    note(r.pending?`Now send the message to ${r.pic}. ${r.plate} waits for approval.`:`${r.plate} booked, collect ${r.day>D.today?'tomorrow ':''}${hm(r.collect)}. Tap Car sent when you drop it off.`);
+    $('wa').innerHTML=r.wa?waButton(r.wa,r.pic):'';
+  }catch(err){note(err.message,true);}
+  busy=false;$('go').disabled=false;
+  await load();
+}
+
+/* ---------- washer ---------- */
+function renderWasher(){
+  const rank=c=>c.st==='wash'?0:c.st==='done'?3:c.here?1:2;
+  const cars=[...D.cars].sort((a,b)=>rank(a)-rank(b));
+  const w=D.washed;
+  $('main').innerHTML=`<h2>Washer: cars to wash</h2><div class="card tally">Washed today: ${w.total} (Grandlab ${w.gl}, Lemans ${w.lm}, Showroom ${w.sr})</div><div class="msg bad" id="msg"></div>`+
+    (cars.map(c=>{
+      const s=status(c),g=GRP[c.grp];
+      const next=c.st==='done'?['gone','Collected','gone']:!c.here?['arrived',"It's here",'gone']:c.st==='wait'?['start','Start','']:['done','Done','done'];
+      return `<div class="card item" style="border-left:8px solid ${g.color}"><div><b>${esc(c.plate)}</b><span>${esc(c.model)} · ${g.name}</span><span>${esc(when(c))}</span><span>${esc(trail(c))}</span></div>
+        <div class="pill ${s[1]}">${s[0]}</div><div class="row">${act(c.id,next[0],next[1],next[2]+' wide')}${c.st!=='wait'&&c.src!=='job'?`<button type="button" class="link" data-id="${esc(c.id)}" data-act="undo">Undo</button>`:''}</div></div>`;
+    }).join('')||'<div class="card">No cars in the queue.</div>')+
+    (D.gone.length?`<h2>Collected today</h2>`+D.gone.map(c=>`<div class="card item"><div><b>${esc(c.plate)}</b><span>${esc(c.model)}</span></div>${act(c.id,'undo','Undo','gone')}</div>`).join(''):'');
+}
+
+/* ---------- PIC ---------- */
+function renderPic(){
+  $('main').innerHTML=`<h2>${esc(D.name)}: last-minute requests</h2><div class="msg bad" id="msg"></div>`+
+    (D.requests.map(r=>`<div class="card item" style="border-left:8px solid ${GRP[r.grp].color}"><div><b>${esc(r.plate)}</b><span>${esc(r.model)} · ${GRP[r.grp].name}</span><span>Collect today ${hm(r.collect)}</span><span>${esc(r.why)}</span></div>
+      <div class="pill ${r.mine?'red':''}">${r.mine?'Sent to you':'Sent to '+esc(r.pic)}</div><div class="row">${act(r.id,'approve','Approve','ok wide')}${act(r.id,'reject','No','no')}</div></div>`).join('')||'<div class="card">Nothing waiting for you.</div>');
+}
+
+function render(){
+  if(D.role==='lm'||D.role==='sr'){if(!built)buildForm();drawForm();drawMine();}
+  else{built=false;D.role==='wash'?renderWasher():renderPic();}
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!D)return;
+  if(b.dataset.day!==undefined){form.day=+b.dataset.day;form.slot=null;if(form.day)form.ask=false;drawForm();return;}
+  if(b.dataset.t){form.slot=b.dataset.t;drawForm();return;}
+  if(b.id==='askbtn'){form.ask=!form.ask;form.slot=null;form.day=0;drawForm();return;}
+  if(b.dataset.pic){form.pic=b.dataset.pic;drawForm();return;}
+  if(!b.dataset.act||busy)return;
+  if(b.dataset.act==='cancel'&&armed!==b.dataset.id){armed=b.dataset.id;drawMine();return;}
+  armed='';busy=true;b.disabled=true;
+  let err='';
+  try{await api('act',{id:b.dataset.id,act:b.dataset.act});}catch(x){err=x.message;}
+  busy=false;
+  await load();
+  if(err)note(err,true);
+});
+addEventListener('hashchange',()=>location.reload());
+load();setInterval(()=>{if(!busy&&!document.hidden)load();},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+</script>
+</body>
+</html>

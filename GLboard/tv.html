@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grandlab TV</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;width:100%;overflow:hidden;background:#fff;color:#111;font-family:Outfit,system-ui,sans-serif}
+/* The job board stays loaded underneath (it keeps announcing plates). visibility, not display, so it keeps its size. */
+#board,#washwrap{position:fixed;inset:0;width:100%;height:100%;border:0}
+#washwrap{background:#fff;overflow:hidden}
+.hide{visibility:hidden}
+#stage{position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:top left;display:flex;flex-direction:column}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 24px}
+.logo{background:#0A0A0B;border-radius:12px;padding:10px 18px}.logo img{height:44px;display:block}
+.head{font-size:36px;font-weight:800}
+.hright{display:flex;align-items:center;gap:26px}.clock{font:700 34px ui-monospace,Menlo,monospace}
+.tally{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:800;border:3px solid #0A0A0B;border-radius:14px;padding:6px 8px 6px 18px}
+.tally b{font-size:44px;line-height:1;margin-right:8px}.tally i{font-style:normal;border-radius:8px;padding:6px 14px}
+.bands{flex:1;display:flex;flex-direction:column;gap:16px;padding:0 18px 18px;min-height:0}
+.band{flex:1;display:grid;grid-template-columns:290px 480px 1fr;gap:14px;min-height:0}
+.name{border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;font-weight:800;line-height:1.3}
+.ready,.queue{border:4px solid #E5E7EB;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.lab{font-size:24px;font-weight:800;text-align:center;padding:8px;letter-spacing:.05em;background:#F3F4F6;color:#6B7280}
+.rl{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0;overflow:hidden}
+.rp{font:700 52px ui-monospace,Menlo,monospace;line-height:1.1}.rm{font-size:24px;font-weight:700;color:#4B5563}
+.ql{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px;min-height:0}
+.q{border:3px solid #E5E7EB;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;white-space:nowrap}
+.qp{font:700 38px ui-monospace,Menlo,monospace}.qm{font-size:23px;font-weight:700}
+.qs{font-size:25px;font-weight:800;margin-top:8px}.qt{font-size:25px;font-weight:700}.qx{font-size:19px;font-weight:700}
+.q.g-gl{background:#EAB308;border-color:#EAB308;color:#111}.q.g-lm{background:#15803D;border-color:#15803D;color:#fff}.q.g-sr{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+.q.washing .qs{background:#fff;color:#111;border-radius:30px;padding:0 16px}
+.q.hot{border:9px solid #DC2626}.q.hot .qs{background:#DC2626;color:#fff;border-radius:30px;padding:0 16px}.q.tmr{opacity:.45}
+.q.away.g-gl{background:#fff;border:5px dashed #EAB308;color:#111}.q.away.g-lm{background:#fff;border:5px dashed #15803D;color:#15803D}
+.q.away.g-sr{background:#fff;border:5px dashed #1D4ED8;color:#1D4ED8}.q.away.hot{border:9px dashed #DC2626}
+.q.more{font-size:30px;font-weight:800;color:#6B7280}
+#sound{position:fixed;right:16px;bottom:16px;z-index:5;border:0;border-radius:10px;background:#E11D63;color:#fff;font:700 18px inherit;font-family:inherit;padding:12px 18px;cursor:pointer}
+#offline{position:fixed;left:16px;bottom:16px;z-index:5;background:#B91C1C;color:#fff;border-radius:8px;padding:8px 14px;font-weight:700;display:none}
+</style>
+</head>
+<body>
+<iframe id="board" class="hide" title="Job board" allow="autoplay"></iframe>
+<div id="washwrap">
+  <div id="stage">
+    <div class="hdr">
+      <div class="logo"><img src="logo.png" alt="Grandlab"></div>
+      <div class="head">CAR WASH STATUS</div>
+      <div class="hright"><div class="tally" id="tally"></div><div class="clock" id="clock"></div></div>
+    </div>
+    <div class="bands" id="bands"></div>
+  </div>
+</div>
+<button id="sound" hidden>Tap to enable sound</button>
+<div id="offline"></div>
+<script>
+const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const qs=new URLSearchParams(location.search);
+const API=(local&&qs.get('api'))||'https://api.grandlab.com.my';
+const SWITCH_S=(local&&+qs.get('switch'))||30, POLL_MS=10000;
+const GROUPS=[
+  {k:'gl',label:'GRANDLAB<br>CUSTOMER',color:'#EAB308',soft:'#FFFDF2',ink:'#111'},
+  {k:'lm',label:'LEMANS<br>WORKSHOP',color:'#15803D',soft:'#F3FBF6',ink:'#fff'},
+  {k:'sr',label:'SHOWROOM<br>APPOINTMENT',color:'#1D4ED8',soft:'#F4F7FF',ink:'#fff'}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clock12=ms=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'});
+const hm=t=>{const[h,m]=t.split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM');};
+let data={cars:[],washed:{gl:0,lm:0,sr:0,total:0},today:''}, lastOk=0;
+
+const statusText=c=>c.st==='wash'?'Washing':!c.here?'Not here yet':c.late?'LATE':c.urgent?'URGENT':c.day>data.today?'Tomorrow':'Waiting';
+const timeText=c=>c.collect?'Collect '+hm(c.collect):c.appt?'Appt '+hm(c.appt):c.sent_at?'In '+clock12(c.sent_at):'';
+function card(c){
+  const cls=['q','g-'+c.grp,c.st==='wash'?'washing':'',(c.late||c.urgent)?'hot':'',c.here?'':'away',c.day>data.today?'tmr':''].join(' ');
+  return `<div class="${cls}"><div class="qp">${esc(c.plate)}</div><div class="qm">${esc(c.model)}</div><div class="qs">${statusText(c)}</div>`+
+    `<div class="qt">${esc(timeText(c))}</div>${c.sent_at&&c.collect?`<div class="qx">Sent ${clock12(c.sent_at)}</div>`:''}</div>`;
+}
+function draw(){
+  $('tally').innerHTML='WASHED TODAY <b>'+data.washed.total+'</b>'+GROUPS.map(g=>`<i style="background:${g.color};color:${g.ink}">${data.washed[g.k]}</i>`).join('');
+  $('bands').innerHTML=GROUPS.map(g=>{
+    const mine=data.cars.filter(c=>c.grp===g.k);
+    const ready=mine.filter(c=>c.st==='done').sort((a,b)=>(a.done_at||0)-(b.done_at||0));
+    const queue=mine.filter(c=>c.st!=='done');
+    const r=ready.slice(-2).map(c=>`<div><div class="rp">${esc(c.plate)}</div><div class="rm">${esc(c.model)}</div></div>`).join('')+(ready.length>2?`<div class="rm">+ ${ready.length-2} more</div>`:'');
+    let q=(queue.length>4?queue.slice(0,3):queue).map(card).join('');
+    if(queue.length>4)q+=`<div class="q more">+ ${queue.length-3} more</div>`;
+    return `<div class="band"><div class="name" style="background:${g.color};color:${g.ink}">${g.label}</div>`+
+      `<div class="ready" style="border-color:${g.color};background:${g.soft}"><div class="lab" style="background:${g.color};color:${g.ink}">READY</div><div class="rl">${r}</div></div>`+
+      `<div class="queue"><div class="lab">IN QUEUE</div><div class="ql">${q}</div></div></div>`;
+  }).join('');
+}
+async function load(){
+  try{
+    const r=await fetch(API+'/gl/public/wash/tv',{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    data=await r.json();lastOk=Date.now();$('offline').style.display='none';draw();
+  }catch(e){
+    $('offline').textContent=lastOk?'No connection. Showing '+clock12(lastOk):'Wash list not available. Retrying';
+    $('offline').style.display='block';
+  }
+}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;}
+
+/* ---------- switch between the wash screen and the job board ---------- */
+let onBoard=false;
+const typing=()=>{try{const a=$('board').contentDocument.activeElement;return !!a&&a.tagName==='INPUT';}catch(e){return false;}};
+function swap(){if(onBoard&&typing())return;onBoard=!onBoard;$('washwrap').classList.toggle('hide',onBoard);$('board').classList.toggle('hide',!onBoard);$('sound').classList.toggle('hide',onBoard);}
+
+/* ---------- sound: the job board does the announcing; we only switch it on ---------- */
+let soundOn=false;
+function boardWin(){try{const w=$('board').contentWindow;return w&&typeof w.toggleSound==='function'?w:null;}catch(e){return null;}}
+function enableSound(){const w=boardWin();if(!w)return;w.toggleSound();soundOn=true;$('sound').hidden=true;}
+// Try to really play a clip (almost silent): the only reliable sign that this TV allows sound without a tap.
+async function autoplayAllowed(w){
+  try{const a=new w.Audio('chime.mp3');a.volume=0.01;await Promise.race([a.play(),new Promise((r,j)=>setTimeout(j,4000))]);a.pause();return true;}catch(e){return false;}
+}
+$('sound').addEventListener('click',enableSound);
+$('board').addEventListener('load',async()=>{
+  for(let i=0;i<50&&!boardWin();i++)await new Promise(r=>setTimeout(r,200));
+  const w=boardWin();if(!w)return;
+  soundOn=false;
+  if(await autoplayAllowed(w))enableSound();else $('sound').hidden=false;
+  if(onBoard)$('sound').classList.add('hide');
+});
+
+$('board').src='gl-board.html'+(location.search?location.search+'&':'?')+'rows=colour';
+const tick=()=>$('clock').textContent=clock12(Date.now());
+tick();setInterval(tick,1000);
+fit();addEventListener('resize',fit);
+draw();load();setInterval(load,POLL_MS);
+setInterval(swap,SWITCH_S*1000);
+</script>
+</body>
+</html>
