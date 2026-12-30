@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GrandLab Job Board</title>
+<script>/* Opened on its own (the TV's address), this board now shows inside tv.html, which switches between the wash screen and this board.
+   gl-board.html?classic=1 shows the board alone, as before. */
+if(window.top===window.self&&!/[?&](?:rows=colour|classic=1)(?:&|$)/.test(location.search))location.replace('tv.html'+location.search);</script>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Syne:wght@700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -57,6 +60,28 @@ html,body{height:100%;width:100%;overflow:hidden;background:#fff;color:#111;font
 .slogan{margin-top:auto;padding-top:3vh;font-family:'Syne',sans-serif;font-weight:700;font-size:1.7vh;color:#9CA3AF}
 .sound-btn{display:flex;align-items:center;gap:6px;border-radius:8px;padding:.6vh 1vw;font-size:1.4vh;font-weight:700;cursor:pointer;font-family:inherit;border:none}
 .more{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:6px;font-size:1.5vh;font-weight:700;color:#9CA3AF;background:linear-gradient(transparent,#fff 40%)}
+/* TV only (tv.html opens this page with ?rows=colour): the whole row takes the group colour.
+   Grandlab = yellow, Lemans workshop = green, showroom = blue.
+   A finished car blinks a frame: green on a yellow row, yellow on a green or blue row. */
+.row.grp-gl{background:#EAB308;border-color:#EAB308}
+.row.grp-gl.vip{border:4px solid #E11D63}
+.row.grp-gl,.row.grp-gl .model,.row.grp-gl .svc{color:#111}
+.row.grp-gl .plate{background:#fff}
+.row.grp-gl .elapsed,.row.grp-gl .elapsed span{color:#111!important}
+.row.grp-gl .status{background:#fff;border-radius:8px;padding:3px 5px;gap:4px;font-size:11.5px}
+.row.grp-gl.ready-row{animation:readyFrameGl 1.1s ease-in-out infinite}
+.row.grp-gl.ready-row .status{background:#15803D;color:#fff!important}
+.row.grp-gl.ready-row .status .dot{background:#fff!important}
+@keyframes readyFrameGl{0%,100%{box-shadow:inset 0 0 0 5px #15803D}50%{box-shadow:inset 0 0 0 2px #FFF7C2}}
+.row.grp-lm{background:#15803D;border-color:#15803D}
+.row.grp-sr{background:#1D4ED8;border-color:#1D4ED8}
+.row.grp-lm,.row.grp-sr,.row.grp-lm .model,.row.grp-sr .model,.row.grp-lm .svc,.row.grp-sr .svc{color:#fff}
+.row.grp-lm .elapsed,.row.grp-sr .elapsed,.row.grp-lm .elapsed span,.row.grp-sr .elapsed span{color:#fff!important}
+.row.grp-lm .status,.row.grp-sr .status{background:#fff;border-radius:8px;padding:3px 5px;gap:4px;font-size:11.5px}
+.row.grp-lm.ready-row,.row.grp-sr.ready-row{animation:readyFrame 1.1s ease-in-out infinite}
+.row.grp-lm.ready-row .status,.row.grp-sr.ready-row .status{background:#FACC15;color:#111!important}
+.row.grp-lm.ready-row .status .dot,.row.grp-sr.ready-row .status .dot{background:#111!important}
+@keyframes readyFrame{0%,100%{box-shadow:inset 0 0 0 5px #FACC15}50%{box-shadow:inset 0 0 0 2px #FFF7C2}}
 </style>
 </head>
 <body>
@@ -102,11 +127,12 @@ html,body{height:100%;width:100%;overflow:hidden;background:#fff;color:#111;font
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../gl-backend-config.js"></script>
 <script>/* backend switch (docs/cf-migration-gl.md): ONLY when the switch is on for module "core" (gl-backend-config.js) or this device chose ?backend=cf, load gl-cf-client.js + gl-cf-page.js. Off = nothing else happens. */
-(function(){try{var M='core',on;if(typeof GL_BACKEND_PICK==='function'){on=GL_BACKEND_PICK(M)==='cf';}else{var m=/[?&]backend=(cf|sb)(?:&|$)/.exec(location.search);if(m){if(m[1]==='cf')localStorage.setItem('gl_backend','cf');else localStorage.removeItem('gl_backend');}on=localStorage.getItem('gl_backend')==='cf';}if(on){window.GLCF_PAGE_CFG={page:'gl-board',module:M,hubLogin:true,pollMs:15000};document.write('<script src="../gl-cf-client.js"><\/script><script src="../gl-cf-page.js"><\/script>');}}catch(e){}})();</script>
+(function(){try{var M='core',on;if(typeof GL_BACKEND_PICK==='function'){on=GL_BACKEND_PICK(M)==='cf';}else{var m=/[?&]backend=(cf|sb)(?:&|$)/.exec(location.search);if(m){if(m[1]==='cf')localStorage.setItem('gl_backend','cf');else localStorage.removeItem('gl_backend');}on=localStorage.getItem('gl_backend')==='cf';}/* No sign-in on the TV: on the new system the board reads its own public list (only what it prints). */window.GL_TV_FEED=on||(typeof GL_BACKEND_MODULE_SETTING==='function'&&GL_BACKEND_MODULE_SETTING(M)==='cf');}catch(e){window.GL_TV_FEED=true;}})();</script>
 <script>
 const SUPABASE_URL="https://db.grandlab.com.my";
 const SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk1NTA1MzQ0LCJleHAiOjE5NTMxODUzNDR9.0bpqXnozYeGoVm7S5F7I9SGCrD6yrv25IgGG-ql7SZA";
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
+const sb=window.GL_TV_FEED?null:supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
+const FEED=((/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('api'))||'https://api.grandlab.com.my')+'/gl/public/wash/board';
 
 const STAGES=[
   {key:"upcoming",label:"Upcoming Reservation",short:"Upcoming",color:"#9CA3AF"},
@@ -123,6 +149,8 @@ const STAGES=[
 ];
 const stageOf=k=>STAGES.find(s=>s.key===k)||STAGES[0];
 const DONE_KEY="done";
+const ROW_COLOURS=/[?&]rows=colour(?:&|$)/.test(location.search);
+const rowGroup=j=>!ROW_COLOURS?'':j.cust_type==='workshop'?'grp-lm':j.cust_type==='showroom'?'grp-sr':'grp-gl';
 
 const PROMO_CARDS=[
   {title:"Grand Signature Wash",body:"Our flagship hand wash with pH-neutral foam, wheel detail, and spotless glass finish."},
@@ -173,8 +201,14 @@ function apptDisplay(j){
 async function load(){
   // Show ONLY open jobs. Anything closed in POS (paid / unpaid / boss.co) or
   // otherwise finished leaves the board automatically.
-  const {data}=await sb.from('gl_jobs').select('*').eq('status','open');
-  const incoming=data||[];
+  let incoming;
+  if(window.GL_TV_FEED){
+    // if the connection drops, keep what is on screen and try again
+    try{const r=await fetch(FEED,{cache:'no-store'});if(!r.ok)return;incoming=(await r.json()).jobs||[];}catch(e){return;}
+  }else{
+    const {data}=await sb.from('gl_jobs').select('*').eq('status','open');
+    incoming=data||[];
+  }
   // announce newly-ready cars
   if(soundOn && !firstLoad){
     incoming.forEach(j=>{ if(j.stage===DONE_KEY && !knownReady.has(j.id)) announce(j.plate); });
@@ -185,6 +219,7 @@ async function load(){
   JOBS=incoming; render();
 }
 function subscribe(){
+  if(window.GL_TV_FEED){setInterval(load,10000);return;}
   sb.channel('board-rt').on('postgres_changes',{event:'*',schema:'public',table:'gl_jobs'},()=>load()).subscribe();
 }
 
@@ -217,7 +252,7 @@ function render(){
       const waiting=!j.started_at;
       const vip=/vip|platinum/i.test(j.tier||'');
       const techs=techList(j);
-      return `<div class="row ${ready?'ready-row':''} ${vip?'vip':''}" style="height:${ROW_H-10}px">
+      return `<div class="row ${ready?'ready-row':''} ${vip?'vip':''} ${rowGroup(j)}" style="height:${ROW_H-10}px">
         <div style="min-width:0;overflow:hidden">
           <div class="cust-name"><span class="mq"><span class="mq-i">${vip?'👑 ':''}${esc(custName(j))}</span></span></div>
           <div style="display:flex;gap:4px;margin-top:3px">
