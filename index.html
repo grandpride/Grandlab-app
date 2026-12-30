@@ -4715,6 +4715,9 @@ function focNoticeHtml(s){
   </div>`;
 }
 
+const POINTS_PER_RM = 7;   // same number as the server (gl_app_pay_order_points), which decides the real cost
+function pointsNeeded(rmPrice){ return rmPrice>0 ? Math.ceil(Math.round(rmPrice*100)*POINTS_PER_RM/100) : 0; }
+function pointsAllowed(s){ return !!s && !s._isFlash && !/promo/i.test(s.name||''); }
 function openPaymentSheet(){
   const gross = svcDetailPrice();
   const s = SVC_SEL.service;
@@ -4754,6 +4757,17 @@ function openPaymentSheet(){
           ${memNote}</div>
         </button>`;
       })()}
+      ${(()=>{
+        // Pay with points: 7 points = RM1 of the NORMAL price (no member discount). Promo / flash: direct payment only.
+        const need=pointsNeeded(gross);
+        if(!need || !pointsAllowed(s)) return '';
+        const have=Number(PROFILE?.points||0), ok=have>=need, coin=esc(STYLE.coinName||'G Coin');
+        return `<button class="pay-opt" ${ok?`onclick="doCheckout('points')"`:'disabled style="opacity:.5"'}>
+          <div class="pay-opt-ic">⭐</div>
+          <div><div class="pay-opt-nm">Redeem ${need.toLocaleString()} ${coin}</div>
+          <div class="pay-opt-sub">${ok?((have-need).toLocaleString()+' left after'):('Not enough, you have '+have.toLocaleString())}</div></div>
+        </button>`;
+      })()}
       ${online?`<button class="pay-opt" onclick="doCheckout('senangpay')">
         <div class="pay-opt-ic">💳</div>
         <div><div class="pay-opt-nm">Pay online now</div><div class="pay-opt-sub">Card · FPX · e-Wallet via senangPay</div></div>
@@ -4781,7 +4795,9 @@ async function doCheckout(method){
   const store = STORES[SVC_SEL.storeIdx]?.name || '';
   const addonNames = (s.addons||[]).filter((a,i)=>SVC_SEL.addons[i]).map(a=>resolveAddon(a).label);
   const gross = svcDetailPrice();
-  const reb = applyRebate(gross, s);
+  const byPoints = method==='points';
+  if(byPoints && !confirm(`Redeem ${pointsNeeded(gross)} ${STYLE.coinName||'G Coin'} for ${s.name}?`)) return;
+  const reb = byPoints ? {pct:0,discount:0,final:gross} : applyRebate(gross, s);
   const amt = reb.final;
   const noteBits=[];
   if(vari) noteBits.push('Variation: '+vari);
@@ -4802,6 +4818,25 @@ async function doCheckout(method){
         payment_method:method, payment_status: method==='counter'?'unpaid':'unpaid'})});
     if(r.ok){
       const orderRow=(await r.json())[0];
+      // Points are taken BEFORE the booking is made, so a failed redemption never leaves a booking behind.
+      let ptsPaid=0;
+      if(byPoints){
+        try{
+          const pr=await fetch(`${SUPA_URL}/rest/v1/rpc/gl_app_pay_order_points`,{method:'POST',headers:authHeaders(),
+            body:JSON.stringify({p_order_ref:orderRef, p_size:(s.price_by_type?currentSizeType():null), p_choice:currentOptionChoice(),
+              p_variation:SVC_SEL.variIdx||0, p_qty:SVC_SEL.qty||1,
+              p_addons:(s.addons||[]).map((a,i)=>SVC_SEL.addons[i]?i:null).filter(i=>i!==null)})});
+          const body=await pr.json().catch(()=>null);
+          if(!pr.ok) throw new Error((body&&(body.message||body.hint))||('HTTP '+pr.status));
+          ptsPaid=Number(body.cost);
+          if(PROFILE) PROFILE.points=Number(body.points);
+        }catch(e){
+          const msg=String(e&&e.message||e);
+          try{ await fetch(`${SUPA_URL}/rest/v1/gl_orders?id=eq.${orderRow.id}`,{method:"PATCH",headers:authHeaders(),body:JSON.stringify({status:'cancelled'})}); }catch(_){}
+          toast(/not enough points/i.test(msg)?`Not enough ${STYLE.coinName||'G Coin'}`:'Could not redeem. Please try again');
+          return;
+        }
+      }
       // ALSO create a gl_bookings row so the appointment flows into the
       // existing sheet → job order → POS pipeline (same as staff bookings).
       try{
@@ -4823,7 +4858,7 @@ async function doCheckout(method){
             customer_id:SESSION.user.id,
             vehicle_id:car?.id||null,
             service_id:s.id,
-            service_name:s.name,
+            service_name:s.name+(byPoints?' (PAID BY POINTS)':''),   // staff screens show this name, so the counter does not collect again
             car_type:(car?.car_type||car?.type||null),
             scheduled_at:schedISO,
             status:'confirmed',
@@ -4831,7 +4866,7 @@ async function doCheckout(method){
             payment_type:(method==='counter'?'deposit':'full'),
             amount_paid:0,
             source:'app',
-            notes:'Name: '+((PROFILE?.name||'').trim())
+            notes:(byPoints?`PAID BY POINTS (${ptsPaid}) - DO NOT COLLECT | `:'')+'Name: '+((PROFILE?.name||'').trim())
                  +' | Phone: '+((PROFILE?.phone||'').trim())
                  +' | Car: '+([car?.make,car?.model].filter(Boolean).join(' ')||'')
                  +' | Plate: '+((car?.plate||'').trim())
@@ -4846,6 +4881,11 @@ async function doCheckout(method){
           toast('Booking sync note: '+bkResp.status);
         }
       }catch(e){ /* booking mirror is best-effort; order already created */ }
+      if(byPoints){
+        await afterOrderCreated(orderRef);
+        ORDERS=[];
+        toast(`Booked ✓ Paid with ${ptsPaid} ${STYLE.coinName||'G Coin'}`); routeTab('order'); return;
+      }
       // multi-use package handling (only finalize package on PAID or counter; for online we still create on return)
       if(method==='counter'){
         await afterOrderCreated(orderRef);
@@ -5076,6 +5116,7 @@ async function renderOrders(which){
       <div class="order-meta">📅 ${o.appointment_date?esc(fmtDate(o.appointment_date)):(o.created_at?esc(fmtDate(o.created_at)):'—')}${o.appointment_time?' · '+esc(o.appointment_time):''}</div>
       ${o.note?`<div class="order-meta">📝 ${esc(o.note)}</div>`:''}
       ${(o.status==='upcoming' && !isPaid)?`<button class="order-cancel" onclick="cancelOrder('${o.id}')">Cancel appointment</button>`:''}
+      ${(o.status==='upcoming' && isPaid && o.payment_method==='points' && String(o.appointment_date||'')>_dateKey(new Date()))?`<button class="order-cancel" onclick="cancelPointsOrder('${o.order_ref}')">Cancel and return points</button>`:''}
     </div>`;
   };
   // Card for a completed POS counter sale (from gl_payments)
@@ -5161,6 +5202,16 @@ async function fetchMaintenanceReminders(){
   return out;
 }
 
+async function cancelPointsOrder(ref){
+  if(!confirm('Cancel this appointment? Your points will be returned.')) return;
+  try{
+    const r=await fetch(`${SUPA_URL}/rest/v1/rpc/gl_app_cancel_points_order`,{method:'POST',headers:authHeaders(),body:JSON.stringify({p_order_ref:ref})});
+    const body=await r.json().catch(()=>null);
+    if(!r.ok) throw new Error((body&&(body.message||body.hint))||('HTTP '+r.status));
+    if(PROFILE) PROFILE.points=Number(body.points);
+    toast(`Cancelled. ${body.returned} ${STYLE.coinName||'G Coin'} returned`); ORDERS=[]; renderOrders('available');
+  }catch(e){ toast("Couldn't cancel. Please contact the shop"); }
+}
 async function cancelOrder(id){
   if(!confirm('Cancel this appointment?')) return;
   try{
