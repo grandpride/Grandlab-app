@@ -57,7 +57,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:#fff;color:#111;font
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const qs=new URLSearchParams(location.search);
 const API=(local&&qs.get('api'))||'https://api.grandlab.com.my';
-const SWITCH_S=(local&&+qs.get('switch'))||30, POLL_MS=10000;
+const SWITCH_S=(local&&+qs.get('switch'))||10, POLL_MS=10000;
 const GROUPS=[
   {k:'gl',label:'GRANDLAB<br>CUSTOMER',color:'#EAB308',soft:'#FFFDF2',ink:'#111'},
   {k:'lm',label:'LEMANS<br>WORKSHOP',color:'#15803D',soft:'#F3FBF6',ink:'#fff'},
