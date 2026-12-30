@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Grandlab Car Wash</title>
+<meta name="apple-mobile-web-app-title" content="Car Wash">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="wash.webmanifest">
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -35,12 +39,21 @@ button:disabled{background:#F4F4F5;color:#A1A1AA;cursor:default}
 .link{border:0;background:none;color:#6B7280;font:700 13px inherit;font-family:inherit;text-decoration:underline;padding:8px 4px;cursor:pointer}
 .row{display:flex;gap:8px;width:100%;align-items:center}
 .tally{font-weight:800;margin-bottom:12px}
+.alerts{max-width:412px;margin:12px auto 0;width:calc(100% - 28px);text-align:center}
+.alerts .bell{width:100%;border:1px solid #EAB308;border-radius:12px;padding:13px;font:800 15px inherit;font-family:inherit;background:#FEF9C3;color:#111;cursor:pointer}
+.alerts .on{font-size:14px;font-weight:800;color:#15803D}.alerts .off{font-size:13px;color:#52525B}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.sheet{background:#fff;border-radius:18px;padding:20px 18px 14px;width:100%;max-width:420px;max-height:92vh;overflow:auto;text-align:center}
+.sheet img{width:56px;height:56px;border-radius:13px}.sheet h2{margin:10px 0 4px;font-size:20px}.sheet p{font-size:14px;color:#52525B}
+.sheet ol{text-align:left;margin:12px 0 0 22px;font-size:16px;line-height:1.9;font-weight:600}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header><img src="logo.png" alt="Grandlab"></header>
+<div class="alerts" id="alerts" hidden></div>
 <main class="phone" id="main"><div class="card">Loading…</div></main>
+<div class="pop" id="pop" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <script>
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const API=(local&&new URLSearchParams(location.search).get('api'))||'https://api.grandlab.com.my';
@@ -178,6 +191,7 @@ function renderPic(){
 function render(){
   if(D.role==='lm'||D.role==='sr'){if(!built)buildForm();drawForm();drawMine();}
   else{built=false;D.role==='wash'?renderWasher():renderPic();}
+  if(!welcomed){welcomed=true;startAlerts();}
 }
 
 document.addEventListener('click',async e=>{
@@ -196,6 +210,99 @@ document.addEventListener('click',async e=>{
   if(err)note(err,true);
 });
 addEventListener('hashchange',()=>location.reload());
+// Home Screen pop-up and "Car ready" alerts
+const UA=navigator.userAgent, IOS=/iPhone|iPad|iPod/.test(UA), DROID=/Android/.test(UA), PHONE=IOS||DROID;
+const INSTALLED=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const CAN_PUSH='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function mem(k,v){try{if(v===undefined)return localStorage.getItem('gl_wash_'+k);localStorage.setItem('gl_wash_'+k,v);}catch(e){return null;}}
+const later=k=>Date.now()-(+mem('later_'+k)||0)<864e5;   // "Not now" keeps the pop-up away for a day
+let welcomed=false, alerts='none', alertErr='', switching=false;
+const team=()=>D&&(D.role==='lm'||D.role==='sr');
+
+function drawAlerts(){
+  const box=$('alerts');let h='';
+  if(team()){
+    if(alerts==='on')h='<span class="on">🔔 Car ready alerts are on</span> <button class="link" data-al="off">Turn off</button>';
+    else if(alerts==='off')h='<button class="bell" data-al="on">🔔 Turn on Car ready alerts</button>';
+    else if(alerts==='install')h='<button class="bell" data-al="steps">🔔 Get Car ready alerts</button>';
+    else if(alerts==='blocked')h='<span class="off">Alerts are blocked. Allow notifications for this page in your phone settings.</span>';
+  }
+  if(PHONE&&!INSTALLED&&alerts!=='install')h+='<div><button class="link" data-al="steps">Add to Home Screen</button></div>';
+  if(alertErr)h+='<div class="msg bad">'+esc(alertErr)+'</div>';
+  box.innerHTML=h;box.hidden=!h;
+}
+function showPop(kind){
+  const steps=IOS
+    ?['Open this page in Safari','Tap Share (tap ··· first if you do not see it)','Scroll down, tap Add to Home Screen','Tap Add']
+    :['Tap ⋮ at the top right of Chrome','Tap Add to Home screen','Tap Install or Add'];
+  const bell=team()&&alerts==='off'?'<button class="btn" data-al="on">🔔 Turn on Car ready alerts</button>':'';
+  $('sheet').innerHTML='<img src="../apple-touch-icon.png" alt="">'+(kind==='add'
+    ?'<h2>Add to Home Screen</h2><p>'+(team()&&IOS?'On iPhone this is needed to get the Car ready alert. Then open it from the new icon and turn on alerts.':'Open this page like an app, no need to scan again.')+'</p><ol>'+steps.map(t=>'<li>'+t+'</li>').join('')+'</ol>'+bell+'<button class="btn" data-al="added">I have added it</button>'
+    :'<h2>Get a Car ready alert?</h2><p>Your phone will tell you when a car is washed and ready to collect.</p>'+bell)
+    +'<button class="link" data-al="later" data-kind="'+kind+'">Not now</button>';
+  $('pop').hidden=false;
+}
+const b64=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function swReady(){
+  const reg=await navigator.serviceWorker.register('wash-sw.js',{scope:'./wash.html'});
+  const w=reg.installing||reg.waiting;
+  if(!reg.active&&w)await new Promise(ok=>{w.addEventListener('statechange',()=>{if(w.state==='activated')ok();});setTimeout(ok,8000);});
+  return reg;
+}
+async function subscribe(){
+  const {key}=await api('push');
+  const reg=await swReady();
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)});
+  await api('push',{sub});
+  return reg;
+}
+async function alertsOn(){
+  if(switching)return;switching=true;alertErr='';
+  try{
+    // ask first: iPhone only allows the question straight after a tap
+    if(await Notification.requestPermission()==='granted'){
+      const reg=await subscribe();
+      mem('alerts','1');alerts='on';
+      reg.showNotification('Car ready alerts are on',{body:'We will tell you here when a car is washed.',icon:'../icon-192.png'}).catch(()=>{});
+    }else alerts=Notification.permission==='denied'?'blocked':'off';
+  }catch(e){alertErr='Could not turn on alerts. Try again.';}
+  switching=false;drawAlerts();
+}
+async function alertsOff(){
+  alertErr='';
+  try{
+    const reg=await navigator.serviceWorker.getRegistration('./wash.html');
+    const sub=reg&&await reg.pushManager.getSubscription();
+    if(sub){await api('push',{off:sub.endpoint});await sub.unsubscribe();}
+    mem('alerts','0');alerts='off';
+  }catch(e){alertErr='Could not turn off alerts. Try again.';}
+  drawAlerts();
+}
+async function startAlerts(){
+  if(team()){
+    if(IOS&&!INSTALLED)alerts='install';
+    else if(!CAN_PUSH)alerts='none';
+    else if(Notification.permission==='denied')alerts='blocked';
+    else if(Notification.permission==='granted'&&mem('alerts')==='1'){
+      alerts='on';
+      subscribe().catch(()=>{});   // tells the server again, in case the phone or the link changed
+    }else alerts='off';
+  }
+  drawAlerts();
+  if(PHONE&&!INSTALLED&&!mem('added')&&!later('add'))showPop('add');
+  else if(PHONE&&alerts==='off'&&mem('alerts')!=='0'&&!later('alert'))showPop('alert');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-al]');if(!b)return;
+  const a=b.dataset.al;
+  if(a==='steps'){showPop('add');return;}
+  $('pop').hidden=true;
+  if(a==='on')alertsOn();
+  else if(a==='off')alertsOff();
+  else if(a==='added')mem('added','1');
+  else if(a==='later')mem('later_'+(b.dataset.kind==='add'?'add':'alert'),String(Date.now()));
+});
 load();setInterval(()=>{if(!busy&&!document.hidden)load();},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 </script>
