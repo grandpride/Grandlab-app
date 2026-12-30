@@ -1518,6 +1518,15 @@ async function saveJob(silent){
     const ls=$('f_leadsrc'); if(ls){ ls.style.borderColor='#dc2626'; ls.scrollIntoView({behavior:'smooth',block:'center'}); ls.focus(); }
     toast('Pick "Cust from where" first — new customer'); return null;
   }
+  // the car wash QR booking opens a job card by itself: ask before keying in a second one
+  if(!(EDITING&&EDITING.id) && (CUR_TYPE==='workshop'||CUR_TYPE==='showroom')){
+    try{
+      const {data}=await sb.from('gl_jobs').select('plate,status,created_at').eq('sent_by','QR booking').order('created_at',{ascending:false}).limit(60);
+      const key=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''), today=new Date().toDateString();
+      const twin=(data||[]).some(r=>key(r.plate)===key(j.plate) && r.status!=='voided' && new Date(Number(r.created_at)).toDateString()===today);
+      if(twin && !confirm(j.plate+' already has a job card today from the QR booking.\n\nSave a second one?')) return null;
+    }catch(e){ console.warn('QR booking check skipped:',e); }
+  }
   const {error}=await sb.from('gl_jobs').upsert(j);
   if(error){ toast('Save failed: '+error.message); return null; }
   // register the car so the plate scanner + lookups can find it later
