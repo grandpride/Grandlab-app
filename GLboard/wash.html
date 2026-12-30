@@ -89,9 +89,10 @@ const act=(id,a,label,cls)=>`<button type="button" class="act ${cls||''}" data-i
 // the showroom picked last time, on this phone
 function room(v){try{if(v===undefined)return localStorage.getItem('gl_wash_room');localStorage.setItem('gl_wash_room',v);}catch(e){return null;}}
 function buildForm(){
-  $('main').innerHTML=`<h2>${esc(D.name)}: book a wash</h2>
+  const one=(D.showrooms||[]).length===1; // one showroom: show its name, nothing to choose
+  $('main').innerHTML=`<h2>${esc(one?D.showrooms[0]:D.name)}: book a wash</h2>
   <form class="card" id="f" novalidate autocomplete="off">
-    ${(D.showrooms||[]).length?`<label for="showroom">Which showroom?</label><select id="showroom"><option value="">Choose…</option>${D.showrooms.map(n=>`<option${n===room()?' selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
+    ${(D.showrooms||[]).length>1?`<label for="showroom">Which showroom?</label><select id="showroom"><option value="">Choose…</option>${D.showrooms.map(n=>`<option${n===room()?' selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
     <label for="plate">${D.role==='sr'?'Plate, or chassis no. for new car':'Plate number'}</label><input class="up" id="plate" maxlength="${D.role==='sr'?17:12}">
     <label for="model">Car model</label><input class="up" id="model" maxlength="30">
     <label>What time to collect the car?</label>
