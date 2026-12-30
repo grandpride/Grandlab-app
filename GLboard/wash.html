@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Grandlab Car Wash</title>
+<meta name="apple-mobile-web-app-title" content="Car Wash">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../apple-touch-icon.png">
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -35,11 +38,14 @@ button:disabled{background:#F4F4F5;color:#A1A1AA;cursor:default}
 .link{border:0;background:none;color:#6B7280;font:700 13px inherit;font-family:inherit;text-decoration:underline;padding:8px 4px;cursor:pointer}
 .row{display:flex;gap:8px;width:100%;align-items:center}
 .tally{font-weight:800;margin-bottom:12px}
+.a2hs{max-width:412px;margin:12px auto 0;width:calc(100% - 28px);background:#fff;border:1px solid #EAB308;border-radius:14px;padding:12px 14px}
+.a2hs summary{font-weight:800;font-size:15px;cursor:pointer}.a2hs ol{margin:10px 0 0 20px;font-size:15px;line-height:1.7}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header><img src="logo.png" alt="Grandlab"></header>
+<details class="a2hs" id="a2hs" hidden><summary>Add to Home Screen</summary><ol id="a2hs-steps"></ol></details>
 <main class="phone" id="main"><div class="card">Loading…</div></main>
 <script>
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -196,6 +202,13 @@ document.addEventListener('click',async e=>{
   if(err)note(err,true);
 });
 addEventListener('hashchange',()=>location.reload());
+// how to keep this page as an icon on the phone (not shown once it is opened from that icon, or on a computer)
+(()=>{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),droid=/Android/.test(ua);
+  if(!KEY||!(ios||droid)||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
+  $('a2hs-steps').innerHTML=(ios
+    ?['Open this page in Safari','Tap Share (tap ··· first if you do not see it)','Scroll down, tap Add to Home Screen','Tap Add']
+    :['Open this page in Chrome','Tap ⋮ at the top right','Tap Add to Home screen','Tap Create shortcut if asked, then Add']).map(t=>'<li>'+t+'</li>').join('');
+  $('a2hs').hidden=false;})();
 load();setInterval(()=>{if(!busy&&!document.hidden)load();},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 </script>
