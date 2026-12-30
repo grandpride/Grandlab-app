@@ -26,7 +26,7 @@ button:disabled{background:#F4F4F5;color:#A1A1AA;cursor:default}
 .msg{font-size:14px;font-weight:700;margin-top:10px;min-height:18px;color:#15803D}.msg.bad{color:#B91C1C}
 .wa{display:block;text-align:center;background:#15803D;color:#fff;border-radius:10px;padding:13px;font-size:15px;font-weight:800;text-decoration:none;margin-top:10px;width:100%}
 .item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-.item b{font:700 18px ui-monospace,Menlo,monospace}.item span{display:block;font-size:13px;color:#52525B}
+.item b{font:700 18px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.item span{display:block;font-size:13px;color:#52525B}
 .pill{font-size:12px;font-weight:800;border-radius:20px;padding:5px 10px;background:#F4F4F5;white-space:nowrap}
 .pill.red{background:#FEE2E2;color:#B91C1C}.pill.blue{background:#DBEAFE;color:#1D4ED8}.pill.green{background:#DCFCE7;color:#15803D}
 .act{border:0;border-radius:10px;padding:13px 18px;font:800 15px inherit;font-family:inherit;color:#fff;background:#2563EB;cursor:pointer}
@@ -92,7 +92,7 @@ function buildForm(){
   $('main').innerHTML=`<h2>${esc(D.name)}: book a wash</h2>
   <form class="card" id="f" novalidate autocomplete="off">
     ${(D.showrooms||[]).length?`<label for="showroom">Which showroom?</label><select id="showroom"><option value="">Choose…</option>${D.showrooms.map(n=>`<option${n===room()?' selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
-    <label for="plate">Plate number</label><input class="up" id="plate" maxlength="12">
+    <label for="plate">${D.role==='sr'?'Plate, or chassis no. for new car':'Plate number'}</label><input class="up" id="plate" maxlength="${D.role==='sr'?17:12}">
     <label for="model">Car model</label><input class="up" id="model" maxlength="30">
     <label>What time to collect the car?</label>
     <div class="seg"><button type="button" data-day="0">Today</button><button type="button" data-day="1">Tomorrow</button></div>
@@ -136,7 +136,7 @@ async function submit(e){
   const plate=$('plate').value.trim(),model=$('model').value.trim(),why=$('why').value.trim();
   const showroom=$('showroom')?$('showroom').value:'';
   if($('showroom')&&!showroom)return note('Choose your showroom.',true);
-  if(!plate||!model||!form.slot)return note('Fill in the plate number, car model and collect time.',true);
+  if(!plate||!model||!form.slot)return note('Fill in the plate '+(D.role==='sr'?'or chassis ':'')+'number, car model and collect time.',true);
   if(form.ask&&!why)return note('Tell the PIC why it is urgent.',true);
   if(form.ask&&!form.pic)return note('Choose Alex or Shafiq.',true);
   busy=true;$('go').disabled=true;

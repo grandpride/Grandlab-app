@@ -30,6 +30,8 @@ html,body{height:100%;width:100%;overflow:hidden;background:#fff;color:#111;font
 .ql{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px;min-height:0}
 .q{border:3px solid #E5E7EB;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;white-space:nowrap}
 .qp{font:700 38px ui-monospace,Menlo,monospace}.qm{font-size:23px;font-weight:700}
+/* chassis number (new car, no plate): whole number, last 6 large */
+.qp.vin,.rp.vin{line-height:1.05}.vin small{display:block;font-size:.55em;letter-spacing:.02em}
 .qs{font-size:25px;font-weight:800;margin-top:8px}.qt{font-size:25px;font-weight:700}.qx{font-size:19px;font-weight:700}
 .q.g-gl{background:#EAB308;border-color:#EAB308;color:#111}.q.g-lm{background:#15803D;border-color:#15803D;color:#fff}.q.g-sr{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
 .q.washing .qs{background:#fff;color:#111;border-radius:30px;padding:0 16px}
@@ -73,9 +75,10 @@ let data={cars:[],washed:{gl:0,lm:0,sr:0,total:0},today:''}, lastOk=0;
 
 const statusText=c=>c.st==='wash'?'Washing':!c.here?'Not here yet':c.late?'LATE':c.urgent?'URGENT':c.day>data.today?'Tomorrow':'Waiting';
 const timeText=c=>c.collect?'Collect '+hm(c.collect):c.appt?'Appt '+hm(c.appt):c.sent_at?'In '+clock12(c.sent_at):'';
+const plate=p=>{p=String(p||'');return p.length>12?['vin','<small>'+esc(p.slice(0,-6))+'</small>'+esc(p.slice(-6))]:['',esc(p)];};
 function card(c){
   const cls=['q','g-'+c.grp,c.st==='wash'?'washing':'',(c.late||c.urgent)?'hot':'',c.here?'':'away',c.day>data.today?'tmr':''].join(' ');
-  return `<div class="${cls}"><div class="qp">${esc(c.plate)}</div><div class="qm">${esc(c.model)}</div><div class="qs">${statusText(c)}</div>`+
+  return `<div class="${cls}"><div class="qp ${plate(c.plate)[0]}">${plate(c.plate)[1]}</div><div class="qm">${esc(c.model)}</div><div class="qs">${statusText(c)}</div>`+
     `<div class="qt">${esc(timeText(c))}</div>${c.sent_at&&c.collect?`<div class="qx">Sent ${clock12(c.sent_at)}</div>`:''}</div>`;
 }
 function draw(){
@@ -84,7 +87,7 @@ function draw(){
     const mine=data.cars.filter(c=>c.grp===g.k);
     const ready=mine.filter(c=>c.st==='done').sort((a,b)=>(a.done_at||0)-(b.done_at||0));
     const queue=mine.filter(c=>c.st!=='done');
-    const r=ready.slice(-2).map(c=>`<div><div class="rp">${esc(c.plate)}</div><div class="rm">${esc(c.model)}</div></div>`).join('')+(ready.length>2?`<div class="rm">+ ${ready.length-2} more</div>`:'');
+    const r=ready.slice(-2).map(c=>`<div><div class="rp ${plate(c.plate)[0]}">${plate(c.plate)[1]}</div><div class="rm">${esc(c.model)}</div></div>`).join('')+(ready.length>2?`<div class="rm">+ ${ready.length-2} more</div>`:'');
     let q=(queue.length>4?queue.slice(0,3):queue).map(card).join('');
     if(queue.length>4)q+=`<div class="q more">+ ${queue.length-3} more</div>`;
     return `<div class="band"><div class="name" style="background:${g.color};color:${g.ink}">${g.label}</div>`+

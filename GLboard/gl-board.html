@@ -69,6 +69,8 @@ html,body{height:100%;width:100%;overflow:hidden;background:#fff;color:#111;font
 .row.grp-gl.vip{border:4px solid #E11D63}
 .row.grp-gl,.row.grp-gl .model,.row.grp-gl .svc{color:#111}
 .row.grp-gl .plate{background:#fff}
+/* chassis number (new car, no plate): whole number on two lines, last 6 large */
+.row .plate.vin{font-size:16px;line-height:1.1;letter-spacing:0}.row .plate.vin small{display:block;font-size:11px}
 .row.grp-gl .elapsed,.row.grp-gl .elapsed span{color:#111!important}
 .row.grp-gl .status{background:#fff;border-radius:8px;padding:3px 5px;gap:4px;font-size:11.5px}
 .row.grp-gl.ready-row{animation:readyFrameGl 1.1s ease-in-out infinite}
@@ -264,7 +266,7 @@ function render(){
         </div>
         <div style="min-width:0;overflow:hidden">
           <div class="model"><span class="mq"><span class="mq-i">${esc(j.model||'-')}</span></span></div>
-          <div class="plate">${esc(j.plate||'')}</div>
+          ${String(j.plate||'').length>12?`<div class="plate vin"><small>${esc(String(j.plate).slice(0,-6))}</small>${esc(String(j.plate).slice(-6))}</div>`:`<div class="plate">${esc(j.plate||'')}</div>`}
         </div>
         <div class="svc"><span class="mq"><span class="mq-i">${esc(svcText(j)||'-')}</span></span></div>
         <div style="min-width:0;overflow:hidden;padding-right:8px"><span class="status" style="color:${st.color}"><span class="dot" style="background:${st.color}"></span><span style="overflow-wrap:anywhere">${st.label}</span></span></div>
@@ -366,7 +368,8 @@ function playFile(src){
   });
 }
 async function playPlate(plate,lang){
-  const chars=(plate||'').toUpperCase().replace(/[^A-Z0-9]/g,'').split('');
+  let chars=(plate||'').toUpperCase().replace(/[^A-Z0-9]/g,'').split('');
+  if(chars.length>12) chars=chars.slice(-6); // chassis number on a new car: read out the last 6 only
   for(const ch of chars){
     if(ch>='0'&&ch<='9'){ await playFile(lang?`audio/${lang}-${ch}.mp3`:`audio/${ch}.mp3`); }
     else await playFile(`audio/${ch.toLowerCase()}.mp3`);
