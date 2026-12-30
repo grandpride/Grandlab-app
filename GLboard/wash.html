@@ -14,7 +14,7 @@ header{background:#0A0A0B;padding:12px;text-align:center}header img{height:34px}
 h2{font-size:20px;margin:6px 0 12px}
 .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px}
 label{display:block;font-size:13px;font-weight:700;color:#52525B;margin:10px 0 5px}
-input{width:100%;font-size:17px;font-family:inherit;padding:11px;border:1px solid #D4D4D8;border-radius:10px;background:#fff;color:#111}
+input,select{width:100%;font-size:17px;font-family:inherit;padding:11px;border:1px solid #D4D4D8;border-radius:10px;background:#fff;color:#111}
 .up{text-transform:uppercase;font-weight:700}
 .seg{display:flex;gap:6px}
 .seg button,.slot{flex:1;padding:11px 2px;border:1px solid #D4D4D8;border-radius:10px;background:#fff;color:#111;font:700 14px inherit;font-family:inherit;cursor:pointer}
@@ -86,9 +86,12 @@ const trail=c=>[c.sent_at?'Sent '+clock12(c.sent_at):'',c.start_at?'Started '+cl
 const act=(id,a,label,cls)=>`<button type="button" class="act ${cls||''}" data-id="${esc(id)}" data-act="${a}">${label}</button>`;
 
 /* ---------- Lemans / showroom ---------- */
+// the showroom picked last time, on this phone
+function room(v){try{if(v===undefined)return localStorage.getItem('gl_wash_room');localStorage.setItem('gl_wash_room',v);}catch(e){return null;}}
 function buildForm(){
   $('main').innerHTML=`<h2>${esc(D.name)}: book a wash</h2>
   <form class="card" id="f" novalidate autocomplete="off">
+    ${(D.showrooms||[]).length?`<label for="showroom">Which showroom?</label><select id="showroom"><option value="">Choose…</option>${D.showrooms.map(n=>`<option${n===room()?' selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
     <label for="plate">Plate number</label><input class="up" id="plate" maxlength="12">
     <label for="model">Car model</label><input class="up" id="model" maxlength="30">
     <label>What time to collect the car?</label>
@@ -131,12 +134,15 @@ async function submit(e){
   e.preventDefault();
   if(busy)return;
   const plate=$('plate').value.trim(),model=$('model').value.trim(),why=$('why').value.trim();
+  const showroom=$('showroom')?$('showroom').value:'';
+  if($('showroom')&&!showroom)return note('Choose your showroom.',true);
   if(!plate||!model||!form.slot)return note('Fill in the plate number, car model and collect time.',true);
   if(form.ask&&!why)return note('Tell the PIC why it is urgent.',true);
   if(form.ask&&!form.pic)return note('Choose Alex or Shafiq.',true);
   busy=true;$('go').disabled=true;
   try{
-    const r=await api('book',{plate,model,day:form.day,collect:form.slot,ask:form.ask,why,pic:form.pic,website:$('website').value});
+    const r=await api('book',{plate,model,day:form.day,collect:form.slot,ask:form.ask,why,pic:form.pic,website:$('website').value,showroom});
+    if(showroom)room(showroom);
     $('plate').value='';$('model').value='';$('why').value='';
     form={day:0,slot:null,ask:false,pic:null};
     note(r.pending?`Now send the message to ${r.pic}. ${r.plate} waits for approval.`:`${r.plate} booked, collect ${r.day>D.today?'tomorrow ':''}${hm(r.collect)}. Tap Car sent when you drop it off.`);
